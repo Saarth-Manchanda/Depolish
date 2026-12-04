@@ -1,0 +1,350 @@
+'use strict';
+
+  var setSystem = function(state) {
+    var chip = $('sysChip');
+    chip.className = 'status-inline';
+    var dot = chip.querySelector('.dot');
+    dot.classList.remove('pulse');
+    if (state === 'ready') {
+      $('sysText').textContent = 'System: Ready';
+      chip.classList.add('ready');
+    } else if (state === 'busy') {
+      $('sysText').textContent = 'System: Processing';
+      chip.classList.add('busy');
+      dot.classList.add('pulse');
+    } else {
+      $('sysText').textContent = 'System: Fault';
+      chip.classList.add('fault');
+    }
+  };
+  var setBadge = function(kind) {
+    var b = $('statusBadge');
+    b.className = 'chip';
+    if (kind === 'ok') {
+      b.classList.add('blue');
+      $('statusText').textContent = 'Verified: Functionality preserved';
+    } else if (kind === 'busy') {
+      b.classList.add('orange');
+      $('statusText').textContent = 'Processing...';
+    } else if (kind === 'err') {
+      b.classList.add('red');
+      $('statusText').textContent = 'Run failed';
+    } else {
+      $('statusText').textContent = 'Awaiting input';
+    }
+  };
+  var showError = function(title, msg) {
+    $('bannerTitle').textContent = title;
+    $('bannerMsg').textContent = msg;
+    $('banner').classList.add('show');
+  };
+  var hideError = function() {
+    $('banner').classList.remove('show');
+  };
+  $('bannerClose').addEventListener('click', hideError);
+
+  var updateEngineLabel = function() {
+    var m = getModel();
+    var parts = m.split('-');
+    var mapped = [];
+    var idx = 0;
+    while (idx < parts.length) {
+      var part = parts[idx];
+      var formattedPart = part.charAt(0).toUpperCase() + part.slice(1);
+      mapped.push(formattedPart);
+      idx = idx + 1;
+    }
+    $('engineText').textContent = 'Engine: ' + mapped.join('-');
+  };
+  var updateKeyDot = function() {
+    var hasKey = store.get(LS.key).trim() !== '';
+    if (hasKey === true) {
+      $('keyDot').style.color = '#35d07f';
+    } else {
+      $('keyDot').style.color = '#ff6b6b';
+    }
+  };
+
+  var setBusy = function(on) {
+    busy = on;
+    $('humanizeBtn').disabled = on;
+    var labelText = 'Humanize Code';
+    if (on === true) {
+      labelText = 'Injecting imperfection...';
+    }
+    $('humanizeLabel').textContent = labelText;
+    var iconContent = '<i data-lucide="wand-sparkles"></i>';
+    if (on === true) {
+      iconContent = '<div class="spinner"></div>';
+    }
+    $('humanizeIcon').innerHTML = iconContent;
+    var busyDisplay = 'none';
+    if (on === true) {
+      busyDisplay = 'flex';
+    }
+    $('busy').style.display = busyDisplay;
+    var sysState = 'ready';
+    if (on === true) {
+      sysState = 'busy';
+    }
+    setSystem(sysState);
+    if (on === true) {
+      setBadge('busy');
+      $('busyNote').textContent = '';
+      var t0 = performance.now();
+      clearInterval(timerId);
+      timerId = setInterval(function() {
+        var diff = performance.now() - t0;
+        $('busyTimer').textContent = (diff / 1000).toFixed(1) + 's';
+      }, 100);
+    } else {
+      clearInterval(timerId);
+    }
+    refreshIcons();
+  };
+
+  var setDrawer = function(open) {
+    var body = $('drawerBody');
+    var maxHeightVal = '0px';
+    if (open === true) {
+      maxHeightVal = '320px';
+    }
+    body.style.maxHeight = maxHeightVal;
+    $('drawerToggle').setAttribute('aria-expanded', String(open));
+    var rotVal = 'rotate(0)';
+    if (open === true) {
+      rotVal = 'rotate(180deg)';
+    }
+    $('drawerChevron').style.transform = rotVal;
+  };
+  $('drawerToggle').addEventListener('click', function() {
+    var isExpanded = $('drawerToggle').getAttribute('aria-expanded') !== 'true';
+    setDrawer(isExpanded);
+  });
+  var renderChanges = function(list) {
+    var countText = list.length + ' change';
+    if (list.length !== 1) {
+      countText += 's';
+    }
+    $('changeCount').textContent = countText;
+    if (list.length > 0) {
+      var htmlRows = [];
+      var i = 0;
+      while (i < list.length) {
+        var c = list[i];
+        var borderStyle = '';
+        if (i === 0) {
+          borderStyle = 'border-top:0;';
+        }
+        var numStr = String(i + 1).padStart(2, '0');
+        var rowHtml = '<div class="change-row" style="' + borderStyle + '"><span class="n">' + numStr + '</span><span>' + esc(String(c)) + '</span></div>';
+        htmlRows.push(rowHtml);
+        i = i + 1;
+      }
+      $('changeList').innerHTML = htmlRows.join('');
+    } else {
+      $('changeList').innerHTML = '<div style="padding:14px 12px;color:var(--muted);font-size:12.5px;">The model returned no change notes.</div>';
+    }
+  };
+
+  var flashTip = function(el, text) {
+    if (text) {
+      el.textContent = text;
+    }
+    el.classList.add('show');
+    setTimeout(function() {
+      el.classList.remove('show');
+    }, 1400);
+  };
+  var copyText = async function(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (errClip) {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand('copy');
+        ta.remove();
+        return ok;
+      } catch (errExec) {
+        return false;
+      }
+    }
+  };
+  $('copyBtn').addEventListener('click', async function() {
+    if (!lastOutput) {
+      return;
+    }
+    var ok = await copyText(lastOutput);
+    var tipMsg = 'Copied!';
+    if (ok === false) {
+      tipMsg = 'Copy failed';
+    }
+    flashTip($('copyTip'), tipMsg);
+  });
+  $('dlBtn').addEventListener('click', function() {
+    if (!lastOutput) {
+      return;
+    }
+    var blob = new Blob([lastOutput], { type: 'text/plain;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    var extKey = lastLang;
+    var fileExt = EXT[extKey];
+    if (!fileExt) {
+      fileExt = 'txt';
+    }
+    a.download = 'humanized.' + fileExt;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function() {
+      URL.revokeObjectURL(a.href);
+    }, 1000);
+  });
+  $('pasteBtn').addEventListener('click', async function() {
+    try {
+      var t = await navigator.clipboard.readText();
+      if (!t) {
+        flashTip($('pasteTip'), 'Clipboard empty');
+        return;
+      }
+      inText.value = t;
+      renderInput();
+      hideError();
+    } catch (errPaste) {
+      flashTip($('pasteTip'), 'Blocked: press Ctrl+V');
+      inText.focus();
+    }
+  });
+  $('clearBtn').addEventListener('click', function() {
+    inText.value = '';
+    renderInput();
+    hideError();
+    inText.focus();
+  });
+
+  $('loadSampleBtn').addEventListener('click', function() {
+    var sel = $('langSel').value;
+    var hasSample = SAMPLES[sel];
+    var pick = 'python';
+    if (hasSample) {
+      pick = sel;
+    }
+    inText.value = SAMPLES[pick];
+    renderInput();
+    hideError();
+    inText.focus();
+  });
+
+  var storedLang = store.get(LS.lang, 'auto');
+  ensureLangOption(storedLang);
+  $('langSel').value = storedLang;
+  var checkSelVal = $('langSel').value;
+  if (!checkSelVal) {
+    $('langSel').value = 'auto';
+  }
+  $('langSel').addEventListener('change', function() {
+    store.set(LS.lang, $('langSel').value);
+    renderInput();
+  });
+
+  function ensureLangOption(key) {
+    var sel = $('langSel');
+    var isValidName = LANG_NAMES[key];
+    if (!isValidName || key === 'auto') {
+      return;
+    }
+    var opts = [...sel.options];
+    var exists = false;
+    var iOpt = 0;
+    while (iOpt < opts.length) {
+      if (opts[iOpt].value === key) {
+        exists = true;
+      }
+      iOpt = iOpt + 1;
+    }
+    if (exists === false) {
+      var o = document.createElement('option');
+      o.value = key;
+      o.textContent = LANG_NAMES[key];
+      sel.appendChild(o);
+    }
+  }
+
+  var langModal = $('langModal');
+  var paintLangGrid = function() {
+    var cur = $('langSel').value;
+    var gridHtml = [];
+    var iLang = 0;
+    while (iLang < MORE_LANGS.length) {
+      var k = MORE_LANGS[iLang];
+      var isPressed = (k === cur);
+      var btnHtml = '<button type="button" class="lang-btn" data-lang="' + k + '" aria-pressed="' + isPressed + '">' + esc(LANG_NAMES[k]) + '</button>';
+      gridHtml.push(btnHtml);
+      iLang = iLang + 1;
+    }
+    $('langGrid').innerHTML = gridHtml.join('');
+  };
+  $('moreLangBtn').addEventListener('click', function() {
+    paintLangGrid();
+    langModal.classList.add('open');
+  });
+  var closeLangModal = function() {
+    langModal.classList.remove('open');
+  };
+  $('langModalClose').addEventListener('click', closeLangModal);
+  langModal.addEventListener('mousedown', function(e) {
+    if (e.target === langModal) {
+      closeLangModal();
+    }
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      closeLangModal();
+    }
+  });
+  $('langGrid').addEventListener('click', function(e) {
+    var b = e.target.closest('.lang-btn');
+    if (!b) {
+      return;
+    }
+    var k = b.dataset.lang;
+    ensureLangOption(k);
+    $('langSel').value = k;
+    store.set(LS.lang, k);
+    renderInput();
+    closeLangModal();
+  });
+
+  var paintLevel = function() {
+    var buttons = document.querySelectorAll('#intensity button');
+    var iBtn = 0;
+    while (iBtn < buttons.length) {
+      var b = buttons[iBtn];
+      var lvlNum = parseInt(b.dataset.lvl, 10);
+      var isMatch = (lvlNum === level);
+      b.setAttribute('aria-pressed', String(isMatch));
+      iBtn = iBtn + 1;
+    }
+  };
+  var intensityBtns = document.querySelectorAll('#intensity button');
+  var iInt = 0;
+  while (iInt < intensityBtns.length) {
+    (function() {
+      var b = intensityBtns[iInt];
+      b.addEventListener('click', function() {
+        var parsedLvl = parseInt(b.dataset.lvl, 10);
+        level = parsedLvl;
+        store.set(LS.lvl, String(level));
+        paintLevel();
+      });
+    })();
+    iInt = iInt + 1;
+  }
+  paintLevel();
