@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Depolish // Industrial Code De-Polisher</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='0' fill='%23FF5E1A'/%3E%3Cpath d='M10 11l-5 5 5 5M22 11l5 5-5 5M18 8l-4 16' stroke='%230B0D10' stroke-width='2.5' fill='none' stroke-linecap='square' stroke-linejoin='miter'/%3E%3C/svg%3E" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="js/tailwind-config.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<link rel="stylesheet" href="css/styles.css" />
+</head>
+
+<body class="landing-mode">
+<script>
+  var flag1 = location.hash === '#app';
+  if (flag1 == true) {
+    var tempBody = document.body;
+    tempBody.classList.remove('landing-mode');
+  }
+</script>
+
+<section id="landing">
+  <div id="tileGridWrap" aria-hidden="true">
+    <div id="tileGrid"></div>
+  </div>
+
+  <div class="accent-bar" style="position:relative;z-index:21;"></div>
+  <nav class="l-nav">
+    <div class="l-wrap flex items-center justify-between gap-3 py-3">
+      <div class="flex items-center gap-3">
+        <div style="width:32px;height:32px;background:var(--orange);display:flex;align-items:center;justify-content:center;color:#0B0D10;"><i data-lucide="cog" style="width:18px;height:18px;"></i></div>
+        <div class="hd" style="font-weight:700;font-size:15px;color:#fff;">De<span style="color:var(--orange)">polish</span></div>
+      </div>
+      <div class="flex items-center gap-2">
+        <div class="hidden md:flex items-center gap-2"><a href="#concerns" class="btn">The problem</a><a href="#how" class="btn">How it works</a></div>
+        <a href="#app" class="btn" style="background:var(--orange);border-color:var(--orange);border-top:1px solid #FF8A57;color:#0B0D10;">Open tool <i data-lucide="arrow-right"></i></a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="l-wrap l-hero">
+    <span class="chip orange"><span class="dot pulse"></span>No guilt required</span>
+    <h1 class="hd l-h1">Vibecoding gets a lot of hate.<br><span style="color:var(--orange)">Your code doesn't have to wear it.</span></h1>
+    <p class="l-lead">
+      You built something that works, and AI helped. A lot of people will judge that before they read a single line.
+      Depolish rewrites tidy, AI-looking code into the messy, tired, slightly overthought style people actually write,
+      aiming for the exact same logic and output. Blend in. Keep building your way.
+    </p>
+    <div class="l-cta">
+      <a href="#app" class="btn btn-primary" id="startBtn">Let's get started <i data-lucide="arrow-right"></i></a>
+      <a href="#how" class="btn">See how it works</a>
+    </div>
+    <div class="flex flex-wrap gap-2 mt-8">
+      <span class="chip blue">Python</span><span class="chip blue">JavaScript</span><span class="chip blue">TypeScript</span><span class="chip blue">HTML</span><span class="chip blue">Java</span><span class="chip blue">C++</span><span class="chip blue">C#</span><span class="chip blue">Go</span><span class="chip blue">+ more</span>
+    </div>
+  </header>
+
+  <section class="l-section" id="concerns">
+    <div class="l-wrap">
+      <span class="chip">The concerns</span>
+      <h2 class="hd l-h2">Why building with AI feels like a confession</h2>
+      <p class="l-sub">
+        This isn't about everyone. Plenty of developers use AI every day and don't care who knows. But the hostile corners are loud,
+        and if you've felt it, you're not imagining it.
+      </p>
+
+      <div class="l-grid c2">
+        <div class="l-card"><div class="l-ico"><i data-lucide="users"></i></div><h3>Gatekeeping is loud</h3><p>Comment sections, forums and group chats are quick to call AI-assisted work fake, usually before anyone has run it or read what it does.</p></div>
+        <div class="l-card"><div class="l-ico"><i data-lucide="eye"></i></div><h3>Tidy code gets suspected</h3><p>Perfect names, neat comments and textbook structure make some reviewers assume "AI wrote this", whether or not it's true. Style gets judged before substance.</p></div>
+        <div class="l-card"><div class="l-ico"><i data-lucide="frown"></i></div><h3>The guilt tax</h3><p>People hide their workflow, downplay what they shipped and feel like frauds about a result that works. That's a heavy price for building something.</p></div>
+        <div class="l-card"><div class="l-ico"><i data-lucide="search"></i></div><h3>Detectors are shaky</h3><p>AI-code detectors are unreliable. They miss things and also flag code that humans wrote by hand, so the judgment is often closer to a coin flip than a verdict.</p></div>
+      </div>
+
+      <div style="margin-top:28px;">
+        <div class="sc" style="font-size:12px;color:var(--muted);margin-bottom:10px;">What you've probably heard</div>
+        <div class="flex flex-wrap gap-3">
+          <div class="l-quote">"that's not real programming"</div>
+          <div class="l-quote">"you didn't write that"</div>
+          <div class="l-quote">"did an AI write this?"</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="l-section" id="how">
+    <div class="l-wrap">
+      <span class="chip blue">The fix</span>
+      <h2 class="hd l-h2">Same code underneath. A very human surface.</h2>
+      <p class="l-sub">Depolish sends your code to Gemini with strict rules: change how it looks, never what it does.</p>
+
+      <div class="l-grid c3">
+        <div class="l-card"><div class="l-step-n">01</div><div class="l-ico blue" style="margin-top:10px;"><i data-lucide="clipboard-paste"></i></div><h3>Paste your code</h3><p>Drop in anything clean, optimized or AI-generated. Language is auto-detected, or pick one.</p></div>
+        <div class="l-card"><div class="l-step-n">02</div><div class="l-ico blue" style="margin-top:10px;"><i data-lucide="sliders-horizontal"></i></div><h3>Pick the mess level</h3><p>Mildly Junior, Overthinking Dev or Maximum Spaghetti. Higher levels rewrite more.</p></div>
+        <div class="l-card"><div class="l-step-n">03</div><div class="l-ico blue" style="margin-top:10px;"><i data-lucide="wand-sparkles"></i></div><h3>Humanize and copy</h3><p>Get the rewrite plus a list of exactly what changed. Copy it or download the file.</p></div>
+      </div>
+
+      <div class="l-grid c2" style="margin-top:28px;">
+        <div class="panel"><div class="panel-head"><span class="hd" style="font-size:11px;color:#fff;">Before</span><span class="chip blue">Clean / AI</span></div><pre class="demo-pre" id="demoBefore"></pre></div>
+        <div class="panel"><div class="panel-head"><span class="hd" style="font-size:11px;color:#fff;">After</span><span class="chip orange">Human</span></div><pre class="demo-pre" id="demoAfter"></pre></div>
+      </div>
+      <p class="l-sub" style="margin-top:12px;font-size:13px;">Both versions return the same list for every input. Comments and type hints are gone, names are plainer, and the comprehension became a loop.</p>
+
+      <div class="l-grid c2">
+        <div class="l-card"><div class="l-ico blue"><i data-lucide="wand-sparkles"></i></div><h3>What changes</h3><p>Comments and docstrings stripped. Descriptive names swapped for plain ones. One-liners unrolled into loops with temp variables. A few harmless redundant checks.</p></div>
+        <div class="l-card"><div class="l-ico blue"><i data-lucide="shield-check"></i></div><h3>What stays</h3><p>Logic, edge cases and output. Public names, entry points and anything other code depends on are left alone so nothing breaks.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="l-section" id="straight">
+    <div class="l-wrap">
+      <div class="l-note">
+        <h3><i data-lucide="scale" style="width:16px;height:16px;"></i>Use it straight</h3>
+        <p>Using AI to build things is nothing to feel guilty about. Hiding it where you've promised not to is a different matter. A few honest limits:</p>
+        <ul>
+          <li>If your school, employer, interviewer or an open-source project bans AI or requires you to disclose it, follow that. This tool changes how code looks, not whether you're being straight with people.</li>
+          <li>Nothing here can guarantee code passes any detector or reviewer.</li>
+          <li>Gemini checks equivalence by reasoning, it doesn't run your code. Test the output before you use it.</li>
+          <li>Understand what you ship. Code you can't explain will fail you long before a detector does.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="l-section" style="text-align:center;">
+    <div class="l-wrap">
+      <h2 class="hd l-h2">Ready when you are.</h2>
+      <p class="l-sub" style="margin:0 auto;">Bring your own Gemini API key. It stays in your browser.</p>
+      <div class="l-cta" style="justify-content:center;"><a href="#app" class="btn btn-primary">Let's get started <i data-lucide="arrow-right"></i></a></div>
+    </div>
+  </section>
+
+  <footer style="border-top:1px solid var(--edge);background:#0E1116;padding:18px 0;">
+    <div class="l-wrap sc" style="font-size:11.5px;color:var(--muted);">Depolish // Unit 01 // Runs entirely in your browser</div>
+  </footer>
+</section>
+
+<div id="appShell">
+  <div class="accent-bar"></div>
+
+  <header style="background:#0E1116;border-bottom:1px solid var(--edge);">
+    <div class="flex flex-wrap items-center justify-between gap-4 px-4 py-2.5">
+      <a href="#home" class="flex items-center gap-3" style="text-decoration:none;" title="Back to start">
+        <div style="width:34px;height:34px;background:var(--orange);display:flex;align-items:center;justify-content:center;color:#0B0D10;border-top:1px solid #FF8A57;">
+          <i data-lucide="cog" style="width:18px;height:18px;"></i>
+        </div>
+        <div>
+          <div class="hd" style="font-weight:700;font-size:15.5px;line-height:1.1;color:#fff;">De<span style="color:var(--orange)">polish</span></div>
+          <div class="sc" style="font-size:11px;color:var(--muted);margin-top:2px;">Unit 01 // Imperfection injector</div>
+        </div>
+      </a>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="flex items-center gap-1.5">
+          <label class="flex items-center gap-2">
+            <span class="sc" style="font-size:11.5px;color:var(--muted);">Lang</span>
+            <select id="langSel" class="field" aria-label="Language">
+              <option value="auto">Auto-Detect</option>
+              <option value="python">Python</option>
+              <option value="javascript">JavaScript</option>
+              <option value="typescript">TypeScript</option>
+              <option value="html">HTML</option>
+              <option value="java">Java</option>
+              <option value="cpp">C++</option>
+              <option value="csharp">C#</option>
+              <option value="go">Go</option>
+            </select>
+          </label>
+          <button type="button" class="btn" id="moreLangBtn" title="More languages"><i data-lucide="plus"></i>More</button>
+        </div>
+
+        <div style="width:1px;height:20px;background:var(--edge);" class="hidden sm:block"></div>
+
+        <button type="button" class="btn" id="openSettings"><i data-lucide="key-round"></i><span>API Key</span><span class="dot" id="keyDot" style="color:#ff6b6b"></span></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="banner" id="banner" role="alert">
+    <i data-lucide="triangle-alert" style="width:18px;height:18px;color:var(--orange-h);flex:none;margin-top:1px;"></i>
+    <div class="flex-1 min-w-0">
+      <div class="hd" id="bannerTitle" style="font-size:12px;font-weight:700;color:var(--orange-h);"></div>
+      <div id="bannerMsg" style="font-size:12.5px;color:#e4c9bb;margin-top:2px;word-break:break-word;"></div>
+    </div>
+    <button type="button" class="btn" id="bannerClose" aria-label="Dismiss"><i data-lucide="x"></i></button>
+  </div>
+
+  <main id="workspace">
+    <section class="col">
+      <div class="panel grow">
+        <div class="panel-head">
+          <div class="flex items-center gap-2 flex-wrap">
+            <i data-lucide="file-code-2" style="width:15px;height:15px;color:var(--blue);"></i>
+            <span class="hd" style="font-size:12px;font-weight:600;color:#fff;">Clean / AI Source</span>
+            <span class="chip blue" id="inLang">—</span>
+            <span class="chip mono" id="inCounter">0 lines · 0 chars</span>
+          </div>
+          <div class="flex gap-1.5">
+            <button type="button" class="btn" id="pasteBtn"><i data-lucide="clipboard-paste"></i>Paste<span class="tip" id="pasteTip"></span></button>
+            <button type="button" class="btn" id="clearBtn"><i data-lucide="trash-2"></i>Clear</button>
+          </div>
+        </div>
+        <div class="editor">
+          <div class="gutter"><div id="inNums">1</div></div>
+          <div class="code-wrap">
+            <pre class="code-layer" aria-hidden="true"><code id="inCode"></code></pre>
+            <textarea id="inText" class="code-input" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off"
+              placeholder="// Paste clean, optimized or AI-generated code here..."></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="col">
+      <div class="panel grow" style="position:relative;">
+        <div class="panel-head">
+          <div class="flex items-center gap-2 flex-wrap">
+            <i data-lucide="file-check-2" style="width:15px;height:15px;color:var(--orange);"></i>
+            <span class="hd" style="font-size:12px;font-weight:600;color:#fff;">Humanized Output</span>
+            <span class="chip" id="statusBadge" title="Equivalence is traced by the model; it is not executed."><span class="dot"></span><span id="statusText">Awaiting input</span></span>
+          </div>
+          <div class="flex gap-1.5">
+            <button type="button" class="btn" id="copyBtn" disabled><i data-lucide="copy"></i>Copy Code<span class="tip" id="copyTip">Copied!</span></button>
+            <button type="button" class="btn" id="dlBtn" disabled><i data-lucide="download"></i>Download File</button>
+          </div>
+        </div>
+        <div class="editor">
+          <div class="gutter"><div id="outNums">1</div></div>
+          <div class="code-wrap">
+            <pre class="code-view" id="outView"><code id="outCode"></code></pre>
+            <div class="empty-state" id="outEmpty">
+              <div class="empty-box">
+                <i data-lucide="terminal" style="width:28px;height:28px;color:#5C6773;stroke-width:1.5;"></i>
+                <div class="sc" style="font-size:13px;font-weight:600;color:#D7DBE2;">Output bay empty</div>
+                <div style="font-size:12px;line-height:1.5;color:#7C8594;">Paste code on the left, choose an intensity below, and run <span style="color:var(--orange-h);font-weight:600;">Humanize Code</span>.</div>
+                <button type="button" class="btn" id="loadSampleBtn" style="margin-top:4px;border-color:#2D3543;">
+                  <i data-lucide="code-2" style="color:var(--blue);"></i>Load Sample Code
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="busy-veil" id="busy" style="display:none;">
+            <div style="width:60%;max-width:280px;"><div class="progress-run"></div></div>
+            <div class="sc" style="font-size:12.5px;font-weight:600;color:var(--orange-h);">Injecting human imperfection...</div>
+            <div id="busyTimer" class="mono" style="font-size:11px;color:var(--muted);">0.0s</div>
+            <div id="busyNote" style="font-size:11.5px;color:var(--muted);min-height:15px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" id="drawer">
+        <button type="button" id="drawerToggle" class="panel-head" style="width:100%;cursor:pointer;border:0;border-bottom:1px solid var(--edge);color:inherit;" aria-expanded="false">
+          <div class="flex items-center gap-2">
+            <i data-lucide="clipboard-list" style="width:15px;height:15px;color:var(--blue);"></i>
+            <span class="hd" style="font-size:12px;font-weight:600;color:#fff;">Verification &amp; Diff Summary</span>
+            <span class="chip blue" id="changeCount">0 changes</span>
+            <span class="chip mono" id="elapsed" style="display:none;"></span>
+          </div>
+          <i data-lucide="chevron-down" id="drawerChevron" style="width:16px;height:16px;color:var(--muted);transition:transform .2s;"></i>
+        </button>
+        <div class="drawer-body" id="drawerBody" style="max-height:0;">
+          <div id="changeList" style="max-height:220px;overflow:auto;">
+            <div style="padding:14px 12px;color:var(--muted);font-size:12.5px;">No run yet. Applied humanizations will be listed here.</div>
+          </div>
+          <div style="padding:8px 12px;border-top:1px solid var(--edge);font-size:11px;color:var(--muted);">
+            Equivalence is traced by the model, not executed. Run your own tests on the output before relying on it.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer style="background:#0E1116;border-top:1px solid var(--edge);">
+    <div class="grid grid-cols-1 md:grid-cols-3 items-center gap-3 px-4 py-3">
+      <div class="flex flex-wrap items-center justify-center md:justify-start gap-4">
+        <span class="status-inline ready" id="sysChip"><span class="dot"></span><span id="sysText">System: Ready</span></span>
+        <span class="status-inline engine"><span class="dot"></span><span id="engineText">Engine: Gemini-3.5-Flash-Lite</span></span>
+      </div>
+
+      <div class="flex flex-col items-center gap-2">
+        <div class="flex items-center gap-2">
+          <span class="sc hidden sm:inline" style="font-size:11px;color:var(--muted);">Intensity:</span>
+          <div class="seg" id="intensity" role="group" aria-label="Humanization intensity">
+            <button type="button" data-lvl="0" aria-pressed="true">Mildly Junior</button>
+            <button type="button" data-lvl="1" aria-pressed="false">Overthinking Dev</button>
+            <button type="button" data-lvl="2" aria-pressed="false">Maximum Spaghetti</button>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" id="humanizeBtn">
+          <span id="humanizeIcon"><i data-lucide="wand-sparkles"></i></span>
+          <span id="humanizeLabel">Humanize Code</span>
+        </button>
+      </div>
+
+      <div class="sc hidden md:block text-right" style="font-size:11px;color:var(--muted);">Ctrl / ⌘ + Enter to run</div>
+    </div>
+  </footer>
+
+  <div class="overlay" id="langModal" role="dialog" aria-modal="true" aria-labelledby="langTitle">
+    <div class="modal" style="max-width:560px;">
+      <div class="accent-bar"></div>
+      <div class="panel-head" style="border-bottom:1px solid var(--edge);">
+        <div class="flex items-center gap-2"><i data-lucide="languages" style="width:15px;height:15px;color:var(--orange);"></i><span class="hd" id="langTitle" style="font-size:13px;font-weight:600;color:#fff;">More Languages</span></div>
+        <button type="button" class="btn" id="langModalClose" aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <div style="padding:16px;">
+        <p style="font-size:12.5px;color:var(--muted);line-height:1.55;margin:0;">Pick one to add it to the language list. Syntax colouring is basic for some of these; the rewrite itself works for all of them.</p>
+        <div id="langGrid" class="lang-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="accent-bar"></div>
+      <div class="panel-head" style="border-bottom:1px solid var(--edge);">
+        <div class="flex items-center gap-2"><i data-lucide="key-round" style="width:15px;height:15px;color:var(--orange);"></i><span class="hd" id="modalTitle" style="font-size:13px;font-weight:600;color:#fff;">Engine Configuration</span></div>
+        <button type="button" class="btn" id="modalClose" aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <div style="padding:16px;display:flex;flex-direction:column;gap:14px;">
+        <div>
+          <label class="sc" for="keyInput" style="font-size:11.5px;font-weight:600;color:var(--muted);display:block;margin-bottom:6px;">Gemini API Key</label>
+          <div class="flex gap-2">
+            <input id="keyInput" type="password" class="field mono flex-1" placeholder="AIza..." autocomplete="off" spellcheck="false" style="min-width:0;" />
+            <button type="button" class="btn" id="keyEye" aria-label="Show or hide key"><i data-lucide="eye"></i></button>
+          </div>
+          <p style="font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.5;">
+            Stored only in this browser's localStorage and sent directly to Google. Get a key at
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--blue);text-decoration:underline;">aistudio.google.com/apikey</a>.
+            Anyone with access to this browser profile can read it.
+          </p>
+        </div>
+        <div>
+          <label class="sc" for="modelSel" style="font-size:11.5px;font-weight:600;color:var(--muted);display:block;margin-bottom:6px;">Model</label>
+          <div class="flex gap-2">
+            <input id="modelSel" class="field mono flex-1" list="modelList" placeholder="gemini-3.5-flash-lite" autocomplete="off" spellcheck="false" style="min-width:0;" />
+            <button type="button" class="btn" id="modelRefresh" title="Ask Google which models this key can use"><i data-lucide="refresh-cw"></i>List</button>
+          </div>
+          <datalist id="modelList">
+            <option value="gemini-3.5-flash-lite"></option>
+            <option value="gemini-3.6-flash"></option>
+            <option value="gemini-3.5-flash"></option>
+          </datalist>
+          <p style="font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.5;">
+            Google retires models often. If you get "model not found", enter your key and press <b>List</b> to see what it can use.
+          </p>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" class="btn" id="keyClear"><i data-lucide="trash-2"></i>Remove Key</button>
+          <button type="button" class="btn" id="keySave" style="background:var(--orange);border-color:var(--orange);border-top:1px solid #FF8A57;color:#0B0D10;"><i data-lucide="save"></i>Save</button>
+        </div>
+        <div id="modalMsg" style="font-size:12px;min-height:16px;"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="js/utils.js"></script>
+<script src="js/config.js"></script>
+<script src="js/grid.js"></script>
+<script src="js/highlight.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/gemini.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
