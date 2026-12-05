@@ -42,5 +42,6 @@
   var level = Math.min(2, Math.max(0, levelVal));
   var busy = false;
   var lastOutput = '';
+  var lastSource = '';
   var lastLang = 'javascript';
   var timerId = null;

@@ -339,6 +339,7 @@
       }
 
       lastOutput = code;
+      lastSource = src;
       lastLang = effLang(src);
       renderOutput(code, lastLang);
       $('outEmpty').style.display = 'none';
@@ -352,6 +353,7 @@
       setDrawer(true);
       setBusy(false);
       setBadge('ok');
+      saveCode(src, code, lastLang);
     } catch (errMain) {
       console.error('[Depolish]', errMain);
       var info = explainError(errMain);
