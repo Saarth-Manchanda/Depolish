@@ -15,6 +15,7 @@
 <script src="https://unpkg.com/lucide@latest"></script>
 
 <link rel="stylesheet" href="css/styles.css" />
+<link rel="stylesheet" href="css/auth.css" />
 </head>
 
 <body class="landing-mode">
@@ -40,6 +41,7 @@
       </div>
       <div class="flex items-center gap-2">
         <div class="hidden md:flex items-center gap-2"><a href="#concerns" class="btn">The problem</a><a href="#how" class="btn">How it works</a></div>
+        <button type="button" class="btn" data-account><i data-lucide="user"></i><span>Log in</span></button>
         <a href="#app" class="btn" style="background:var(--orange);border-color:var(--orange);border-top:1px solid #FF8A57;color:#0B0D10;">Open tool <i data-lucide="arrow-right"></i></a>
       </div>
     </div>
@@ -138,7 +140,7 @@
   </section>
 
   <footer style="border-top:1px solid var(--edge);background:#0E1116;padding:18px 0;">
-    <div class="l-wrap sc" style="font-size:11.5px;color:var(--muted);">Depolish // Unit 01 // Runs entirely in your browser</div>
+    <div class="l-wrap sc" style="font-size:11.5px;color:var(--muted);">Depolish // Unit 01 // Saves code only when you are signed in</div>
   </footer>
 </section>
 
@@ -178,6 +180,8 @@
 
         <div style="width:1px;height:20px;background:var(--edge);" class="hidden sm:block"></div>
 
+        <button type="button" class="btn" id="myCodesBtn" style="display:none"><i data-lucide="folder"></i>My Codes</button>
+        <button type="button" class="btn" data-account><i data-lucide="user"></i><span>Log in</span></button>
         <button type="button" class="btn" id="openSettings"><i data-lucide="key-round"></i><span>API Key</span><span class="dot" id="keyDot" style="color:#ff6b6b"></span></button>
       </div>
     </div>
@@ -227,6 +231,7 @@
             <span class="chip" id="statusBadge" title="Equivalence is traced by the model; it is not executed."><span class="dot"></span><span id="statusText">Awaiting input</span></span>
           </div>
           <div class="flex gap-1.5">
+            <button type="button" class="btn" id="saveBtn" title="Signed-in runs are also saved automatically"><i data-lucide="save"></i>Save<span class="tip" id="saveTip">Saved</span></button>
             <button type="button" class="btn" id="copyBtn" disabled><i data-lucide="copy"></i>Copy Code<span class="tip" id="copyTip">Copied!</span></button>
             <button type="button" class="btn" id="dlBtn" disabled><i data-lucide="download"></i>Download File</button>
           </div>
@@ -363,6 +368,39 @@
 
 </div>
 
+<div class="overlay" id="authModal" role="dialog" aria-modal="true" aria-label="Log in or register">
+  <div class="modal auth-modal">
+    <div class="accent-bar"></div>
+    <div class="panel-head">
+      <span class="hd" style="font-size:13px;font-weight:600;color:#fff;">Account</span>
+      <button type="button" class="btn" id="authClose" aria-label="Close"><i data-lucide="x"></i></button>
+    </div>
+    <form class="auth-form" id="authForm">
+      <div class="seg" role="group" aria-label="Log in or register">
+        <button type="button" id="tabLogin" aria-pressed="true">Log in</button>
+        <button type="button" id="tabRegister" aria-pressed="false">Register</button>
+      </div>
+      <div class="ux-input-container" id="authNameWrap" hidden><input class="ux-input" id="authName" name="authName" type="text" placeholder="Your name" aria-label="Your name" autocomplete="name" maxlength="60" /></div>
+      <div class="ux-input-container"><input class="ux-input" id="authEmail" name="authEmail" type="email" placeholder="Email" aria-label="Email" autocomplete="email" required /></div>
+      <div class="ux-input-container"><input class="ux-input" id="authPass" name="authPass" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password" minlength="8" required /></div>
+      <button type="submit" class="btn btn-primary" id="authSubmit">Log in</button>
+      <div class="auth-msg" id="authMsg" role="alert"></div>
+      <p class="auth-note">While signed in, your code and its rewrite are stored in our database. Remove passwords and API keys first.</p>
+    </form>
+  </div>
+</div>
+
+<div class="overlay" id="codesModal" role="dialog" aria-modal="true" aria-label="My saved codes">
+  <div class="modal" style="max-width:620px;">
+    <div class="accent-bar"></div>
+    <div class="panel-head">
+      <span class="hd" style="font-size:13px;font-weight:600;color:#fff;">My Codes</span>
+      <button type="button" class="btn" id="codesClose" aria-label="Close"><i data-lucide="x"></i></button>
+    </div>
+    <div class="codes-list" id="codesList"></div>
+  </div>
+</div>
+
 <script src="js/utils.js"></script>
 <script src="js/config.js"></script>
 <script src="js/grid.js"></script>
@@ -372,5 +410,6 @@
 <script src="js/settings.js"></script>
 <script src="js/gemini.js"></script>
 <script src="js/main.js"></script>
+<script src="js/cloud.js"></script>
 </body>
 </html>
