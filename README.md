@@ -57,7 +57,7 @@ AI-assisted code is often judged by how it looks before anyone runs it. Neat com
 | Accounts | Register and log in with email and password |
 | Saved code | Automatic saving while signed in, manual **Save**, and a **My Codes** list |
 | Reliability | Automatic retries when Gemini is overloaded, readable error messages |
-| Look | Dark industrial theme, interactive tile grid on the landing page |
+| Look | Dark industrial theme: one typeface, hairline rules, a single orange accent |
 
 ---
 
@@ -231,7 +231,7 @@ The two Neon URLs in `js/cloud.js` are visible to anyone, which is expected. Pro
 | Interface | HTML, CSS, plain JavaScript |
 | Styling | Tailwind (CDN) and custom CSS |
 | Icons | Lucide |
-| Fonts | Inter, Space Grotesk, JetBrains Mono |
+| Fonts | JetBrains Mono |
 | AI | `@google/genai` |
 | Accounts and data | `@neondatabase/neon-js` 0.9.0-beta |
 | Hosting | Render static site |
@@ -245,12 +245,11 @@ Depolish/
 ├── index.html              Markup: landing page, tool, pop-ups
 ├── css/
 │   ├── styles.css          Main theme and layout
-│   └── auth.css            Login inputs, account pop-up, saved-code list
+│   └── auth.css            Account pop-up and saved-code list
 ├── js/
 │   ├── tailwind-config.js  Tailwind theme
 │   ├── utils.js            Element lookup, localStorage wrapper, escaping
 │   ├── config.js           Levels, languages, samples, shared state
-│   ├── grid.js             Landing page tile animation
 │   ├── highlight.js        Syntax colouring and language detection
 │   ├── editor.js           Input and output panes, line numbers
 │   ├── ui.js               Buttons, status, pop-ups, language picker
@@ -368,7 +367,7 @@ Turning on verification in Neon without adding the matching screen will leave ne
 | Languages | `LANG_NAMES`, `MORE_LANGS`, `EXT` in `js/config.js` |
 | Sample code | `SAMPLES` in `js/config.js` |
 | Colours | `:root` in `css/styles.css` and `js/tailwind-config.js` |
-| Login input style | `.ux-input` rules in `css/auth.css` |
+| Login input style | `.input-wrap` rules in `css/auth.css` |
 
 ---
 
@@ -446,7 +445,6 @@ Please do not commit API keys, connection strings or `.env` files.
 ## Credits and licence
 
 - Created by **Saarth Manchanda**.
-- Login input adapted from [Uiverse.io, "silly-quail-9" by 0xnihilism](https://uiverse.io/0xnihilism/silly-quail-9), MIT License, Copyright (c) 0xnihilism (0xNihilist).
 - Icons by [Lucide](https://lucide.dev).
 
 Released under the [MIT License](LICENSE). Copyright (c) 2026 Saarth Manchanda.
