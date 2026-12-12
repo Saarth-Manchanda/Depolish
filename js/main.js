@@ -6,6 +6,21 @@
   $('demoAfter').innerHTML = highlight(DEMO_AFTER, 'python');
 
   var lastMode = null;
+  // Reveal blocks once, when they enter the viewport.
+  var revealItems = document.querySelectorAll('[data-reveal]');
+  if ('IntersectionObserver' in window) {
+    document.documentElement.classList.add('js');
+    var revealObserver = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.1 });
+    revealItems.forEach(function(el) { revealObserver.observe(el); });
+  }
+
   var route = function() {
     var app = (location.hash === '#app');
     var bodyEl = document.body;
@@ -13,9 +28,6 @@
       bodyEl.classList.add('landing-mode');
     } else {
       bodyEl.classList.remove('landing-mode');
-    }
-    if (app === false) {
-      buildLandingGrid();
     }
     if (lastMode !== app) {
       window.scrollTo(0, 0);
@@ -25,7 +37,6 @@
   };
   window.addEventListener('hashchange', route);
 
-  buildLandingGrid();
   renderInput();
   renderOutput('', 'javascript');
   updateKeyDot();

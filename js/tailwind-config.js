@@ -2,22 +2,12 @@ tailwind.config = {
     theme: {
       extend: {
         colors: {
-          base: '#0B0D10', panel: '#14171D', edge: '#1F242D',
-          safety: '#FF5E1A', safetyhi: '#FF7A40', steel: '#00A8E8'
+          base: '#0d0e0f', panel: '#16181a', edge: '#2b2e32',
+          accent: '#ff5a1f'
         },
         fontFamily: {
-          sans: ['Inter', 'system-ui', 'sans-serif'],
-          head: ['Space Grotesk', 'Inter', 'sans-serif'],
-          mono: ['JetBrains Mono', 'Fira Code', 'monospace']
-        },
-        borderRadius: {
-          none: '0px',
-          sm: '0px',
-          DEFAULT: '0px',
-          md: '0px',
-          lg: '0px',
-          xl: '0px',
-          full: '0px'
+          sans: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          mono: ['JetBrains Mono', 'ui-monospace', 'monospace']
         }
       }
     }

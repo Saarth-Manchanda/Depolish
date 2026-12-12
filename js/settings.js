@@ -10,7 +10,7 @@
       messageText = msg;
     }
     $('modalMsg').textContent = messageText;
-    $('modalMsg').style.color = 'var(--orange-h)';
+    $('modalMsg').style.color = 'var(--accent)';
     modal.classList.add('open');
     setTimeout(function() {
       $('keyInput').focus();
