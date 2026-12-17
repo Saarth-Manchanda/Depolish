@@ -59,9 +59,9 @@
   var updateKeyDot = function() {
     var hasKey = store.get(LS.key).trim() !== '';
     if (hasKey === true) {
-      $('keyDot').style.color = '#35d07f';
+      $('keyDot').style.color = 'var(--ok)';
     } else {
-      $('keyDot').style.color = '#ff6b6b';
+      $('keyDot').style.color = 'var(--danger)';
     }
   };
 

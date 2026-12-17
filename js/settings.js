@@ -45,13 +45,13 @@
   $('keySave').addEventListener('click', function() {
     var k = $('keyInput').value.trim();
     if (k === '') {
-      $('modalMsg').style.color = '#ff6b6b';
+      $('modalMsg').style.color = 'var(--danger)';
       $('modalMsg').textContent = 'Enter an API key first.';
       return;
     }
     var hasWhitespace = /\s/.test(k);
     if (hasWhitespace === true) {
-      $('modalMsg').style.color = '#ff6b6b';
+      $('modalMsg').style.color = 'var(--danger)';
       $('modalMsg').textContent = 'Key contains whitespace. Check what you pasted.';
       return;
     }
@@ -91,7 +91,7 @@
     }
     var msg = $('modalMsg');
     if (key === '') {
-      msg.style.color = '#ff6b6b';
+      msg.style.color = 'var(--danger)';
       msg.textContent = 'Enter your API key first.';
       return;
     }
@@ -159,10 +159,10 @@
         }
         $('modelSel').value = fallbackId;
       }
-      msg.style.color = '#35d07f';
+      msg.style.color = 'var(--ok)';
       msg.textContent = ids.length + ' models available. Using ' + $('modelSel').value + '. Click the field to see the rest, then Save.';
     } catch (eFetch) {
-      msg.style.color = '#ff6b6b';
+      msg.style.color = 'var(--danger)';
       var errTextStr = 'unknown';
       if (eFetch) {
         if (eFetch.message) {

@@ -18,6 +18,8 @@
 
 <link rel="stylesheet" href="css/styles.css" />
 <link rel="stylesheet" href="css/auth.css" />
+<link rel="stylesheet" href="css/themes.css" />
+<script src="js/theme.js"></script>
 </head>
 
 <body class="landing-mode">
@@ -38,6 +40,13 @@
     <a class="mark" href="#home">DEPOLISH</a>
     <span class="chip bar-chip"><span class="dot blink"></span>No guilt required</span>
     <nav class="bar-nav">
+      <select class="field theme-pick" aria-label="Theme">
+        <option value="industrial">Industrial</option>
+        <option value="ember">Ember</option>
+        <option value="mint">Mint</option>
+        <option value="paper">Paper</option>
+        <option value="fluid">Fluid glass</option>
+      </select>
       <button type="button" class="bar-link" data-account><span>Log in</span></button>
       <a class="bar-link" href="#app">Open tool&nbsp;↗</a>
     </nav>
@@ -187,9 +196,16 @@
 
         <div class="rule hidden sm:block"></div>
 
+        <select class="field theme-pick" aria-label="Theme">
+          <option value="industrial">Industrial</option>
+          <option value="ember">Ember</option>
+          <option value="mint">Mint</option>
+          <option value="paper">Paper</option>
+          <option value="fluid">Fluid glass</option>
+        </select>
         <button type="button" class="btn" id="myCodesBtn" style="display:none"><i data-lucide="folder"></i>My Codes</button>
         <button type="button" class="btn" data-account><i data-lucide="user"></i><span>Log in</span></button>
-        <button type="button" class="btn" id="openSettings"><i data-lucide="key-round"></i><span>API Key</span><span class="dot" id="keyDot" style="color:#ff6b6b"></span></button>
+        <button type="button" class="btn" id="openSettings"><i data-lucide="key-round"></i><span>API Key</span><span class="dot" id="keyDot" style="color:var(--danger)"></span></button>
       </div>
     </div>
   </header>

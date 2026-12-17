@@ -44,7 +44,7 @@
 .auth-form { display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 22px 20px; }
 .auth-form [hidden] { display: none; }
 .auth-form .seg { margin-bottom: 2px; }
-.auth-msg { font-size: 12px; min-height: 16px; color: #ff6b6b; text-align: center; }
+.auth-msg { font-size: 12px; min-height: 16px; color: var(--danger); text-align: center; }
 .auth-note { font-size: 11.5px; color: var(--muted); text-align: center; line-height: 1.5; margin: 0; }
 .codes-list { max-height: 60vh; overflow: auto; }
 .code-row { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-top: 1px solid var(--edge); }

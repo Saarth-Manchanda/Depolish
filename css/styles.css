@@ -1,6 +1,9 @@
 :root {
   --bg: #0d0e0f; --panel: #16181a; --ink: #e7e5e0; --muted: #9a9c9e;
   --line: #2b2e32; --grid: #17191b; --accent: #ff5a1f; --danger: #ff6b6b;
+  --gutter: #55585c; --comment: #6b6e72; --string: #d9b08c; --number: #b9c4a8; --ok: #35d07f;
+  --veil: rgba(13, 14, 15, .9); --scrim: rgba(5, 6, 6, .82); --select: rgba(255, 90, 31, .35); --edge: var(--line);
+  color-scheme: dark;
   --pad: clamp(1.15rem, 4.5vw, 3.75rem);
   --bar: 3.6rem;
   --mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
@@ -170,7 +173,7 @@ body:not(.landing-mode) #appShell { display: contents; }
 
 .editor { display: flex; flex: 1; min-height: 0; position: relative; background: var(--bg); }
 .gutter { width: 56px; flex: none; overflow: hidden; border-right: 1px solid var(--line); user-select: none; }
-.gutter > div { padding: 12px 10px 12px 0; text-align: right; color: #55585c; font: 13px/20px var(--mono); white-space: pre; }
+.gutter > div { padding: 12px 10px 12px 0; text-align: right; color: var(--gutter); font: 13px/20px var(--mono); white-space: pre; }
 .code-wrap { position: relative; flex: 1; min-width: 0; }
 .code-layer, .code-input, .code-view {
   position: absolute; inset: 0; margin: 0; padding: 12px 14px;
@@ -179,10 +182,10 @@ body:not(.landing-mode) #appShell { display: contents; }
 }
 .code-layer { overflow: hidden; pointer-events: none; padding-bottom: 40px; }
 .code-input { background: transparent; color: transparent; caret-color: var(--accent); resize: none; overflow: auto; outline: none; }
-.code-input::selection { background: rgba(255, 90, 31, .35); color: transparent; }
-.code-input::placeholder { color: #6b6e72; }
+.code-input::selection { background: var(--select); color: transparent; }
+.code-input::placeholder { color: var(--comment); }
 .code-view { overflow: auto; background: transparent; }
-.tk-c { color: #6b6e72; font-style: italic; } .tk-s { color: #d9b08c; } .tk-n { color: #b9c4a8; }
+.tk-c { color: var(--comment); font-style: italic; } .tk-s { color: var(--string); } .tk-n { color: var(--number); }
 .tk-k { color: var(--accent); } .tk-f { color: var(--ink); font-weight: 700; }
 
 .empty-state { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; pointer-events: none; }
@@ -191,7 +194,7 @@ body:not(.landing-mode) #appShell { display: contents; }
 .fine-text { font-size: .72rem; line-height: 1.7; color: var(--muted); }
 .fine { padding: .55rem .75rem; border-top: 1px solid var(--line); font-size: .66rem; line-height: 1.7; color: var(--muted); }
 
-.busy-veil { position: absolute; inset: 0; background: rgba(13, 14, 15, .9); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; z-index: 5; }
+.busy-veil { position: absolute; inset: 0; background: var(--veil); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; z-index: 5; }
 .progress-run { position: relative; overflow: hidden; height: 2px; background: var(--line); }
 .progress-run::after { content: ''; position: absolute; top: 0; left: -35%; height: 100%; width: 35%; background: var(--accent); animation: slideBar 1.05s linear infinite; }
 @keyframes slideBar { to { left: 100%; } }
@@ -225,7 +228,7 @@ select.field:hover, input.field:hover { border-color: var(--muted); }
 select.field:focus, input.field:focus { outline: none; border-color: var(--accent); }
 .field-label { display: block; margin-bottom: .45rem; }
 
-.overlay { position: fixed; inset: 0; background: rgba(5, 6, 6, .82); display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+.overlay { position: fixed; inset: 0; background: var(--scrim); display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
 .overlay.open { display: flex; }
 .modal { width: 100%; max-width: 480px; background: var(--bg); border: 1px solid var(--line); border-top: 2px solid var(--accent); }
 

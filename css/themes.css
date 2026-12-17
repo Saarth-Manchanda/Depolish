@@ -1,0 +1,83 @@
+/* Themes override the variables in styles.css. "industrial" is the default :root. */
+.bar-nav { align-items: center; }
+.bar-link { white-space: nowrap; }
+@media (max-width: 720px) { .bar-nav { gap: .9rem; } select.field.theme-pick { max-width: 7rem; } }
+select.field.theme-pick { font-size: .64rem; letter-spacing: .1em; text-transform: uppercase; padding: .35rem .5rem; cursor: pointer; }
+
+:root[data-theme="ember"] {
+  --bg: #1c0a02; --panel: rgba(120, 48, 8, .5); --ink: #fff3e8; --muted: #e8b894; --line: rgba(255, 160, 80, .3); --grid: transparent;
+  --accent: #ffa033; --gutter: #b87a52; --comment: #bd8a68; --string: #ffd08a; --number: #ffe6c2;
+  --veil: rgba(28, 10, 2, .9); --scrim: rgba(14, 5, 1, .8); --select: rgba(255, 160, 51, .35);
+}
+:root[data-theme="ember"] body {
+  background-image: linear-gradient(115deg, transparent 30%, rgba(255, 170, 60, .22) 48%, transparent 66%),
+    radial-gradient(110% 90% at 85% 0%, #c9530a, transparent 65%), radial-gradient(90% 70% at 0% 100%, #8f3404, transparent 70%);
+  background-attachment: fixed;
+}
+:root[data-theme="ember"] :is(.panel, .bar, .app-bar, .app-foot) { background: rgba(28, 10, 2, .55); }
+:root[data-theme="ember"] .editor { background: transparent; }
+
+:root[data-theme="mint"] {
+  --bg: #07100c; --panel: #0e1b15; --ink: #e2f2e9; --muted: #8fab9d; --line: #1f3a2e; --grid: #0c1812;
+  --accent: #3ddc84; --gutter: #3f6553; --comment: #62836f; --string: #a8e6c1; --number: #d5e8a8;
+  --veil: rgba(7, 16, 12, .9); --scrim: rgba(3, 8, 6, .82); --select: rgba(61, 220, 132, .3);
+}
+
+:root[data-theme="paper"] {
+  color-scheme: light;
+  --bg: #fbfaf7; --panel: #f0eee8; --ink: #1b1c1e; --muted: #5f6266; --line: #d8d5cc; --grid: #f1efe9;
+  --accent: #c2410c; --danger: #c62828; --ok: #157a44; --gutter: #9a978f; --comment: #7a7d80; --string: #8a4b12; --number: #3f6b2c;
+  --veil: rgba(251, 250, 247, .92); --scrim: rgba(40, 38, 34, .5); --select: rgba(194, 65, 12, .22);
+}
+
+/* Fluid: frosted glass over drifting colour, everything rounded */
+:root[data-theme="fluid"] {
+  --bg: #0b0a1a; --panel: rgba(255, 255, 255, .06); --ink: #f4f2ff; --muted: #b4b0d0; --line: rgba(255, 255, 255, .16); --grid: transparent;
+  --accent: #a99cff; --gutter: #77739a; --comment: #8d89ad; --string: #ffc6e0; --number: #a8ecff;
+  --veil: rgba(11, 10, 26, .85); --scrim: rgba(8, 6, 20, .55); --select: rgba(169, 156, 255, .35);
+  --glass: rgba(255, 255, 255, .07);
+  --shine: inset 0 1px 0 rgba(255, 255, 255, .18), 0 12px 40px rgba(0, 0, 0, .35);
+}
+:root[data-theme="fluid"] body::before {
+  content: ''; position: fixed; inset: -20%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(35% 40% at 20% 25%, #5b3df5 0, transparent 70%),
+    radial-gradient(30% 35% at 80% 20%, #d8438f 0, transparent 70%),
+    radial-gradient(40% 40% at 65% 80%, #0f8fc4 0, transparent 70%);
+  opacity: .55; animation: drift 22s ease-in-out infinite alternate;
+}
+@keyframes drift { to { transform: translate(6%, -5%) rotate(12deg) scale(1.1); } }
+:root[data-theme="fluid"] :is(html, body) { background-color: transparent; }
+:root[data-theme="fluid"] { background: var(--bg); }
+:root[data-theme="fluid"] .marks { display: none; }
+
+:root[data-theme="fluid"] :is(.panel, .modal, .split.notes > div, .ledger, .limits, .figures, .spec) {
+  background: var(--glass); border: 1px solid var(--line); border-radius: 24px !important; box-shadow: var(--shine);
+  -webkit-backdrop-filter: blur(22px) saturate(150%); backdrop-filter: blur(22px) saturate(150%);
+}
+:root[data-theme="fluid"] .panel, :root[data-theme="fluid"] .modal { overflow: hidden; }
+:root[data-theme="fluid"] .auth-modal { overflow: auto; }
+:root[data-theme="fluid"] :is(.spec, .figures, .split.notes > div, .limits) { padding: 1.3rem 1.5rem; }
+:root[data-theme="fluid"] .limits li:last-child { margin-bottom: 0; }
+:root[data-theme="fluid"] .split.notes { border: 0; }
+:root[data-theme="fluid"] .ledger { border-collapse: separate; border-spacing: 0; padding: 1.2rem 1.5rem .4rem; }
+:root[data-theme="fluid"] .ledger tbody tr:last-child td { border-bottom: 0; }
+:root[data-theme="fluid"] .editor { background: transparent; }
+/* solid enough to stay readable over the page */
+:root[data-theme="fluid"] .modal { background: rgba(30, 27, 58, .82); }
+:root[data-theme="fluid"] :is(.bar, .app-bar, .app-foot, .banner) {
+  background: rgba(11, 10, 26, .45); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%);
+}
+:root[data-theme="fluid"] :is(.btn, .bar-link, .chip, .seg, .seg button, .field, .tip, .dot, .progress-run, .spinner, .skip) { border-radius: 999px !important; }
+:root[data-theme="fluid"] :is(.lang-btn, .empty-box) { border-radius: 16px !important; }
+:root[data-theme="fluid"] ::-webkit-scrollbar-thumb { border-radius: 999px !important; }
+:root[data-theme="fluid"] :is(.btn, .lang-btn) { background: var(--glass); transition: all .25s ease; }
+:root[data-theme="fluid"] :is(.btn, .lang-btn):hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(169, 156, 255, .3); }
+:root[data-theme="fluid"] .btn-primary:hover:not(:disabled) { background: var(--accent); }
+:root[data-theme="fluid"] .lang-btn[aria-pressed="true"] { background: var(--accent); }
+:root[data-theme="fluid"] select option { background: #1e1b3a; }
+@media (prefers-reduced-motion: reduce) { :root[data-theme="fluid"] body::before { animation: none; } }
+
+/* the difference layer turns black on a light page, so Paper keeps only a soft tint */
+:root[data-theme="paper"] .trail.flip { display: none; }
+:root[data-theme="paper"] .trail.tint { opacity: .35; }
