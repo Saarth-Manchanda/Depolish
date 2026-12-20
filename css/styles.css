@@ -275,6 +275,61 @@ body.landing-mode #landing .btn.docked { background: transparent; color: var(--i
 body:not(.landing-mode) .trail { display: none; }
 @media (prefers-reduced-motion: reduce) { .trail { display: none; } }
 
+/* ---------- Subtle swarm build overlay (landing only) ---------- */
+.swarm-layer { position: fixed; inset: 0; pointer-events: none; z-index: 7; overflow: hidden; }
+.swarm-fx, .swarm-sels, .swarm-curs { position: absolute; inset: 0; width: 100%; height: 100%; }
+.swarm-pend {
+  border-color: transparent !important;
+  box-shadow: none !important;
+  background-color: transparent !important;
+}
+.swarm-pend .swarm-ch { visibility: hidden; }
+.swarm-pend .swarm-ch.on { visibility: visible; }
+.swarm-ch { visibility: visible; }
+.swarm-sel {
+  position: absolute; left: 0; top: 0; box-sizing: border-box;
+  border: 1px solid var(--sc, var(--accent)); opacity: 0.9;
+  transition: opacity .22s ease; will-change: transform, width, height;
+}
+.swarm-sel.out { opacity: 0; }
+.swarm-sel .sh {
+  position: absolute; width: 5px; height: 5px; box-sizing: border-box;
+  background: var(--bg); border: 1px solid var(--sc, var(--accent));
+}
+.swarm-sel .sh.tl { left: -3px; top: -3px; }
+.swarm-sel .sh.tr { right: -3px; top: -3px; }
+.swarm-sel .sh.bl { left: -3px; bottom: -3px; }
+.swarm-sel .sh.br { right: -3px; bottom: -3px; }
+.swarm-pill {
+  position: absolute; left: 50%; top: 100%; transform: translate(-50%, 5px);
+  padding: 2px 5px; background: var(--sc, var(--accent)); color: #0d0e0f;
+  font: 600 9px/1 var(--mono); letter-spacing: .04em; white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.swarm-sel.up .swarm-pill { top: auto; bottom: 100%; transform: translate(-50%, -5px); }
+:root[data-theme="paper"] .swarm-pill { color: #fbfaf7; }
+.swarm-cur {
+  position: absolute; left: 0; top: 0; opacity: 0;
+  transition: opacity .26s ease; will-change: transform;
+}
+.swarm-cur.on { opacity: 1; }
+.swarm-cur svg { position: absolute; display: block; overflow: visible; }
+.swarm-cur .arr { left: 0; top: 0; width: 13px; height: 18px; }
+.swarm-cur .arr path { fill: var(--swarm-c, var(--accent)); stroke: var(--bg); stroke-width: 1.15; stroke-linejoin: miter; }
+.swarm-cur .ib { left: -5px; top: -9px; width: 10px; height: 18px; display: none; }
+.swarm-cur .ib path { fill: none; stroke-linecap: round; }
+.swarm-cur .ib .halo { stroke: var(--bg); stroke-width: 3.4; }
+.swarm-cur .ib .beam { stroke: var(--swarm-c, var(--accent)); stroke-width: 1.6; }
+.swarm-cur.typing .arr { display: none; }
+.swarm-cur.typing .ib { display: block; }
+.swarm-caret {
+  position: absolute; left: 0; top: 0; width: 2px; opacity: 0;
+  animation: swarmBlink 0.9s steps(1) infinite;
+}
+@keyframes swarmBlink { 50% { visibility: hidden; } }
+body:not(.landing-mode) .swarm-layer { display: none; }
+@media (prefers-reduced-motion: reduce) { .swarm-layer { display: none; } }
+
 /* ---------- First-time guide ---------- */
 .guide-spot {
   position: fixed; z-index: 65; pointer-events: none; opacity: 0;
