@@ -427,6 +427,10 @@ For anything else, open the browser console (**F12**) and read the error.
 - Side-by-side diff of original and output
 - Pinned library versions and a proper Tailwind build
 - Automated browser tests
+- A tab for humanising text.
+- An option for using a default API key that I provide.
+- Better interactive ui.
+- If you have an idea,drop it in the discussions.
 
 ---
 
