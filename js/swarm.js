@@ -194,7 +194,9 @@
       ctx.restore();
     }
 
-    // Brief alignment flash lines when two elements share an edge
+    // Brief alignment flash lines when two elements share an edge (document-relative)
+    const sx = window.scrollX || 0;
+    const sy = window.scrollY || 0;
     for (let i = flashLines.length - 1; i >= 0; i--) {
       const g = flashLines[i];
       const age = now - g.t;
@@ -204,29 +206,39 @@
       ctx.lineWidth = 1;
       ctx.beginPath();
       if (g.axis === 'x') {
-        const px = Math.round(g.v) + 0.5;
+        const px = Math.round(g.v - sx) + 0.5;
         ctx.moveTo(px, 0); ctx.lineTo(px, vh);
       } else {
-        const py = Math.round(g.v) + 0.5;
+        const py = Math.round(g.v - sy) + 0.5;
         ctx.moveTo(0, py); ctx.lineTo(vw, py);
       }
       ctx.stroke();
     }
 
-    // Small crosshair registration ticks on box corners
+    // Small crosshair registration ticks on box corners (document-relative)
     ctx.lineWidth = 1;
     for (let i = marks.length - 1; i >= 0; i--) {
       const m = marks[i];
       const age = now - m.t;
       if (age >= 900) { marks.splice(i, 1); continue; }
+      const mx = m.x - sx;
+      const my = m.y - sy;
       ctx.globalAlpha = (1 - age / 900) * 0.85;
       ctx.strokeStyle = m.c;
       ctx.beginPath();
-      ctx.moveTo(m.x - 4, m.y + 0.5); ctx.lineTo(m.x + 5, m.y + 0.5);
-      ctx.moveTo(m.x + 0.5, m.y - 4); ctx.lineTo(m.x + 0.5, m.y + 5);
+      ctx.moveTo(mx - 4, my + 0.5); ctx.lineTo(mx + 5, my + 0.5);
+      ctx.moveTo(mx + 0.5, my - 4); ctx.lineTo(mx + 0.5, my + 5);
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
+  }
+
+  function syncActiveSels() {
+    for (const s of activeSels) {
+      if (!s.target) continue;
+      const r = rectOf(s.target);
+      setSel(s, r.x, r.y, r.w * s.scale, r.h * s.scale);
+    }
   }
 
   function tick(now) {
@@ -248,6 +260,7 @@
       }
     }
 
+    syncActiveSels();
     drawCanvas(now);
 
     if (anims.size || marks.length || flashLines.length || activeSels.size) {
@@ -258,7 +271,7 @@
     }
   }
 
-  function makeSel(color) {
+  function makeSel(color, target) {
     const el = document.createElement('div');
     el.className = 'swarm-sel';
     el.style.setProperty('--sc', color);
@@ -266,7 +279,17 @@
       '<i class="sh tl"></i><i class="sh tr"></i><i class="sh bl"></i><i class="sh br"></i>' +
       '<span class="swarm-pill"></span>';
     selsEl.appendChild(el);
-    const s = { el, pill: el.lastChild, x: 0, y: 0, w: 0, h: 0, rgb: parseColorToRgb(color, accentRgb) };
+    const s = {
+      el,
+      pill: el.lastChild,
+      target: target || null,
+      scale: 0,
+      x: 0,
+      y: 0,
+      w: 0,
+      h: 0,
+      rgb: parseColorToRgb(color, accentRgb)
+    };
     activeSels.add(s);
     return s;
   }
@@ -352,19 +375,22 @@
 
   function checkAlign(r) {
     const now = performance.now();
+    const sx = window.scrollX || 0;
+    const sy = window.scrollY || 0;
+    const docR = { x: r.x + sx, y: r.y + sy, w: r.w, h: r.h };
     for (const o of placedRects) {
-      if (Math.abs(o.x - r.x) < 2 && r.h > 10 && !flashLines.some(g => g.axis === 'x' && Math.abs(g.v - r.x) < 2)) {
-        flashLines.push({ axis: 'x', v: r.x, t: now });
+      if (Math.abs(o.x - docR.x) < 2 && docR.h > 10 && !flashLines.some(g => g.axis === 'x' && Math.abs(g.v - docR.x) < 2)) {
+        flashLines.push({ axis: 'x', v: docR.x, t: now });
         break;
       }
     }
     for (const o of placedRects) {
-      if (Math.abs(o.y - r.y) < 2 && r.w > 10 && !flashLines.some(g => g.axis === 'y' && Math.abs(g.v - r.y) < 2)) {
-        flashLines.push({ axis: 'y', v: r.y, t: now });
+      if (Math.abs(o.y - docR.y) < 2 && docR.w > 10 && !flashLines.some(g => g.axis === 'y' && Math.abs(g.v - docR.y) < 2)) {
+        flashLines.push({ axis: 'y', v: docR.y, t: now });
         break;
       }
     }
-    placedRects.push(r);
+    placedRects.push(docR);
     if (placedRects.length > 32) placedRects.shift();
   }
 
@@ -394,8 +420,8 @@
       if (m !== shown) {
         for (let i = shown; i < m; i++) chars[i].classList.add('on');
         shown = m;
-        caretAt(c, chars, shown);
       }
+      if (shown > 0) caretAt(c, chars, shown);
     }, R);
 
     c.caret.style.opacity = '0';
@@ -430,8 +456,8 @@
     }
 
     const rm = rectOf(el);
-    marks.push({ x: rm.x, y: rm.y, t: performance.now(), c: inkHex });
-    const sel = makeSel(c.color);
+    marks.push({ x: rm.x + (window.scrollX || 0), y: rm.y + (window.scrollY || 0), t: performance.now(), c: inkHex });
+    const sel = makeSel(c.color, el);
     setSel(sel, rm.x, rm.y, 0, 0);
 
     const area = rm.w * rm.h;
@@ -442,6 +468,7 @@
     const okDraw = await anim(drawDur, k => {
       const r = rectOf(el);
       const e = ease(k);
+      sel.scale = e;
       setSel(sel, r.x, r.y, r.w * e, r.h * e);
       c.x = r.x + r.w * e;
       c.y = r.y + r.h * e;
@@ -455,9 +482,10 @@
       return;
     }
 
+    sel.scale = 1;
     const rFinal = rectOf(el);
     setSel(sel, rFinal.x, rFinal.y, rFinal.w, rFinal.h);
-    marks.push({ x: rFinal.x + rFinal.w, y: rFinal.y + rFinal.h, t: performance.now(), c: c.color });
+    marks.push({ x: rFinal.x + rFinal.w + (window.scrollX || 0), y: rFinal.y + rFinal.h + (window.scrollY || 0), t: performance.now(), c: c.color });
     checkAlign(rFinal);
 
     if (type) {
@@ -474,10 +502,7 @@
     revealImmediate(el);
 
     const holdDur = fast ? rnd(160, 260) : rnd(220, 340);
-    await anim(holdDur, () => {
-      const r = rectOf(el);
-      setSel(sel, r.x, r.y, r.w, r.h);
-    }, R);
+    await anim(holdDur, null, R);
 
     sel.el.classList.add('out');
     await anim(200, null, R);
@@ -663,6 +688,16 @@
     attributeFilter: ['data-theme']
   });
 
+  function onScroll() {
+    if (!isLanding()) return;
+    if (activeSels.size || marks.length || flashLines.length) {
+      syncActiveSels();
+      drawCanvas(performance.now());
+      wake();
+    }
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', resize, { passive: true });
   window.addEventListener('hashchange', onModeChange);
 
