@@ -284,19 +284,17 @@
       </div>
 
       <div class="panel" id="drawer">
-        <button type="button" id="drawerToggle" class="panel-head" style="width:100%;cursor:pointer;border:0;color:inherit;font:inherit;" aria-expanded="false">
-          <div class="flex items-center gap-2">
+        <div class="panel-head">
+          <button type="button" id="drawerToggle" class="drawer-toggle" aria-expanded="false" aria-controls="drawerBody">
             <span class="label">[ 03 / Diff summary ]</span>
             <span class="chip" id="changeCount">0 changes</span>
             <span class="chip mono" id="elapsed" style="display:none;"></span>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" class="btn btn-sm" id="resetDiffBtn" title="Reject all changes and restore original" style="display:none;"><i data-lucide="rotate-ccw"></i>Reset</button>
             <i data-lucide="chevron-down" id="drawerChevron" style="width:16px;height:16px;color:var(--muted);transition:transform .2s;"></i>
-          </div>
-        </button>
-        <div class="drawer-body" id="drawerBody" style="max-height:0;">
-          <div id="changeList" style="max-height:220px;overflow:auto;">
+          </button>
+          <button type="button" class="btn" id="resetDiffBtn" title="Reject all changes and restore original" style="display:none;"><i data-lucide="rotate-ccw"></i>Reset</button>
+        </div>
+        <div class="drawer-body" id="drawerBody">
+          <div id="changeList">
             <div style="padding:14px 12px;color:var(--muted);font-size:12.5px;">No run yet. Applied humanizations will be listed here.</div>
           </div>
           <div class="fine">

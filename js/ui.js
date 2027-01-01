@@ -99,12 +99,7 @@
   };
 
   var setDrawer = function(open) {
-    var body = $('drawerBody');
-    var maxHeightVal = '0px';
-    if (open === true) {
-      maxHeightVal = '320px';
-    }
-    body.style.maxHeight = maxHeightVal;
+    $('drawer').classList.toggle('open', open === true);
     $('drawerToggle').setAttribute('aria-expanded', String(open));
     var rotVal = 'rotate(0)';
     if (open === true) {
@@ -248,7 +243,7 @@
     var rejectAllHtml = '';
     if (pending > 0) {
       acceptAllHtml = '<button type="button" class="btn btn-sm diff-accept-all" title="Accept all pending hunks"><i data-lucide="check-check"></i>Accept All</button>';
-      rejectAllHtml = '<button type="button" class="btn btn-sm diff-reject-all" title="Reject all pending hunks"><i data-lucide="x-x"></i>Reject All</button>';
+      rejectAllHtml = '<button type="button" class="btn btn-sm diff-reject-all" title="Reject all pending hunks"><i data-lucide="x"></i>Reject All</button>';
     }
     summaryEl.innerHTML =
       '<span class="stat accepted"><span class="dot"></span>' + accepted + ' accepted</span>' +

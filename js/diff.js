@@ -121,8 +121,8 @@ var diff = (function() {
     html.push('<div class="diff-hunk-header">');
     html.push('<span class="diff-hunk-num">@@ -' + (hunk.oldStart + 1) + ',' + hunk.oldLines + ' +' + (hunk.newStart + 1) + ',' + hunk.newLines + ' @@</span>');
     html.push('<div class="diff-hunk-actions">');
-    html.push('<button type="button" class="btn btn-sm diff-accept" data-hunk-index="' + hunkIndex + '" title="Accept this hunk"><i data-lucide="check"></i></button>');
-    html.push('<button type="button" class="btn btn-sm diff-reject" data-hunk-index="' + hunkIndex + '" title="Reject this hunk"><i data-lucide="x"></i></button>');
+    html.push('<button type="button" class="btn btn-sm diff-accept" data-hunk-index="' + hunkIndex + '" title="Accept this hunk"><i data-lucide="check"></i>Accept</button>');
+    html.push('<button type="button" class="btn btn-sm diff-reject" data-hunk-index="' + hunkIndex + '" title="Reject this hunk"><i data-lucide="x"></i>Reject</button>');
     html.push('</div>');
     html.push('</div>');
     html.push('<div class="diff-hunk-lines">');

@@ -37,7 +37,12 @@
     {
       sel: '#drawer',
       title: 'Read what changed',
-      text: 'Open Diff summary to see the list of changes. Test the output before you use it.'
+      text: 'After a run, Diff summary shows each changed block. Red lines are your original code, green lines are the rewrite.'
+    },
+    {
+      sel: '#drawer',
+      title: 'Accept or reject changes',
+      text: 'Every change starts out applied to the Output. Reject puts your original lines back for that block, and Accept keeps the rewrite. Accept All and Reject All handle the blocks still pending. Reset restores your original code. Test the output before you use it.'
     }
   ];
 
