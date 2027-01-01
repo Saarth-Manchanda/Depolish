@@ -60,6 +60,7 @@
       '',
       'OUTPUT FORMAT: respond ONLY with JSON matching the schema.',
       '- humanizedCode: the complete rewritten program as a plain string. No markdown fences, no commentary, no leading or trailing explanation.',
+      '- Keep one statement per line with normal indentation; line breaks inside humanizedCode must be JSON newline escapes. Never return multi-line code as a single line.',
       '- changesSummary: 4 to 12 short, concrete strings describing the humanizations you actually applied, with counts where you can (for example "Replaced 4 list comprehensions with nested for-loops", "Renamed calculateTotal to doStuff2"). Do not claim changes you did not make.'
     ];
     return partsArr.join('\n');
@@ -435,28 +436,41 @@
       var tempVal = LEVELS[level].temp;
       var baseUrlStore = store.get(LS.baseUrl, '');
 
-      var result = await callProvider(providerKey, apiKey, model, systemInstStr, userPromptStr, tempVal, baseUrlStore);
-      var finishReason = result.finishReason;
-
+      var wantsLines = trimmedSrc.split('\n').length > 2;
       var data;
-      try {
-        data = parseModelJSON(result.text);
-      } catch (errParseJson) {
-        if (finishReason === 'MAX_TOKENS' || finishReason === 'length') {
-          var truncatedErr = new SyntaxError('truncated');
-          throw truncatedErr;
-        }
-        throw errParseJson;
-      }
+      var promptStr = userPromptStr;
+      for (var attempt = 1; attempt <= 2; attempt++) {
+        var result = await callProvider(providerKey, apiKey, model, systemInstStr, promptStr, tempVal, baseUrlStore);
+        var finishReason = result.finishReason;
 
-      if (!data) {
-        throw new Error('EMPTY_RESPONSE');
-      }
-      if (typeof data.humanizedCode !== 'string') {
-        throw new Error('EMPTY_RESPONSE');
-      }
-      if (data.humanizedCode.trim() === '') {
-        throw new Error('EMPTY_RESPONSE');
+        try {
+          data = parseModelJSON(result.text);
+        } catch (errParseJson) {
+          if (finishReason === 'MAX_TOKENS' || finishReason === 'length') {
+            var truncatedErr = new SyntaxError('truncated');
+            throw truncatedErr;
+          }
+          throw errParseJson;
+        }
+
+        if (!data) {
+          throw new Error('EMPTY_RESPONSE');
+        }
+        if (typeof data.humanizedCode !== 'string') {
+          throw new Error('EMPTY_RESPONSE');
+        }
+        if (data.humanizedCode.trim() === '') {
+          throw new Error('EMPTY_RESPONSE');
+        }
+
+        if (!wantsLines || data.humanizedCode.trim().indexOf('\n') !== -1) {
+          break;
+        }
+        if (attempt === 2) {
+          throw new Error('The model returned the whole program on one line, twice. Open API Key settings and pick a different model.');
+        }
+        $('busyNote').textContent = 'Reply came back on one line. Retrying...';
+        promptStr = userPromptStr + '\nYour last reply put the whole program on one line. Keep real line breaks and indentation inside humanizedCode.';
       }
 
       var strippedCode = stripFences(data.humanizedCode);
