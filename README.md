@@ -422,7 +422,7 @@ For anything else, open the browser console (**F12**) and read the error.
 ## Ideas for later
 
 - Password reset and email verification
-- Account deletion
+- Account deletion  [DONE]
 - Search, rename and folders in **My Codes**
 - Side-by-side diff of original and output
 - Pinned library versions and a proper Tailwind build
