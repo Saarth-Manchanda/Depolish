@@ -160,6 +160,8 @@
     rejectedHunks = [];
     var diffHtml = diff.renderDiff(lastDiffResult);
     $('changeList').innerHTML = diffHtml;
+    var count = lastDiffResult.hunks.length;
+    $('changeCount').textContent = count + (count === 1 ? ' change' : ' changes');
 
     var container = $('changeList').querySelector('.diff-container');
     if (container) {
@@ -295,7 +297,10 @@
 
   var applyAcceptedHunks = function() {
     if (!lastDiffResult || !lastSource) return;
-    var newCode = diff.applyHunks(lastSource, lastDiffResult, acceptedHunks);
+    // Pending hunks stay applied; only rejected ones revert to the original.
+    var kept = lastDiffResult.hunks.map(function(_, i) { return i; })
+      .filter(function(i) { return !rejectedHunks.includes(i); });
+    var newCode = diff.applyHunks(lastSource, lastDiffResult, kept);
     lastOutput = newCode;
     var lang = effLang(lastSource);
     renderOutput(newCode, lang);

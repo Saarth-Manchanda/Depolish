@@ -18,119 +18,92 @@ var diff = (function() {
     var N = oldLines.length;
     var M = newLines.length;
     var max = N + M;
-    var v = new Array(2 * max + 1);
+    var v = new Array(2 * max + 2).fill(0);
     var trace = [];
 
+    search:
     for (var d = 0; d <= max; d++) {
-      var row = new Array(2 * max + 1);
+      // Snapshot of diagonals -d..d as they stood before this step.
+      trace.push(v.slice(max - d, max + d + 1));
       for (var k = -d; k <= d; k += 2) {
-        var x, y;
-        if (k === -d || (k !== d && v[max + k - 1] < v[max + k + 1])) {
-          x = v[max + k + 1];
-        } else {
-          x = v[max + k - 1] + 1;
-        }
-        y = x - k;
+        var x = (k === -d || (k !== d && v[max + k - 1] < v[max + k + 1]))
+          ? v[max + k + 1]
+          : v[max + k - 1] + 1;
+        var y = x - k;
         while (x < N && y < M && oldLines[x] === newLines[y]) {
           x++;
           y++;
         }
-        row[max + k] = x;
-        if (x >= N && y >= M) {
-          trace.push(row);
-          return buildPath(trace, oldLines, newLines, N, M);
-        }
+        v[max + k] = x;
+        if (x >= N && y >= M) break search;
       }
-      trace.push(row);
-      v = row;
     }
-    return buildPath(trace, oldLines, newLines, N, M);
+    return buildPath(trace, oldLines, newLines);
   }
 
-  function buildPath(trace, oldLines, newLines, N, M) {
+  function buildPath(trace, oldLines, newLines) {
     var path = [];
-    var x = N, y = M;
-    var max = N + M;
+    var x = oldLines.length, y = newLines.length;
     for (var d = trace.length - 1; d >= 0; d--) {
       var row = trace[d];
       var k = x - y;
-      var prevK = (k === -d || (k !== d && row[max + k - 1] < row[max + k + 1])) ? k + 1 : k - 1;
-      var prevX = row[max + prevK];
-      var prevY = prevX - prevK;
+      var prevX = 0, prevY = 0;
+      if (d > 0) {
+        var prevK = (k === -d || (k !== d && row[d + k - 1] < row[d + k + 1])) ? k + 1 : k - 1;
+        prevX = row[d + prevK];
+        prevY = prevX - prevK;
+      }
 
       while (x > prevX && y > prevY) {
-        path.unshift({ type: 'equal', oldLine: x - 1, newLine: y - 1, value: oldLines[x - 1] });
         x--; y--;
+        path.push({ type: 'equal', oldLine: x, newLine: y, value: oldLines[x] });
       }
       if (d > 0) {
-        if (x > prevX) {
-          path.unshift({ type: 'delete', oldLine: x - 1, newLine: -1, value: oldLines[x - 1] });
-          x--;
-        } else if (y > prevY) {
-          path.unshift({ type: 'insert', oldLine: -1, newLine: y - 1, value: newLines[y - 1] });
+        if (x === prevX) {
           y--;
+          path.push({ type: 'insert', oldLine: -1, newLine: y, value: newLines[y] });
+        } else {
+          x--;
+          path.push({ type: 'delete', oldLine: x, newLine: -1, value: oldLines[x] });
         }
       }
     }
-    return path;
+    return path.reverse();
   }
 
   function groupIntoHunks(diffPath, contextLines) {
     if (contextLines === undefined) contextLines = 3;
-    var hunks = [];
-    var currentHunk = null;
-    var lastChangeIndex = -1;
 
+    // Changes whose context would touch or overlap share one hunk.
+    var ranges = [];
     for (var i = 0; i < diffPath.length; i++) {
-      var item = diffPath[i];
-      var isChange = item.type !== 'equal';
-
-      if (isChange) {
-        if (!currentHunk) {
-          var start = Math.max(0, i - contextLines);
-          currentHunk = {
-            oldStart: diffPath[start].oldLine !== -1 ? diffPath[start].oldLine : (diffPath[start + 1] && diffPath[start + 1].oldLine !== -1 ? diffPath[start + 1].oldLine : 0),
-            newStart: diffPath[start].newLine !== -1 ? diffPath[start].newLine : (diffPath[start + 1] && diffPath[start + 1].newLine !== -1 ? diffPath[start + 1].newLine : 0),
-            oldLines: 0,
-            newLines: 0,
-            lines: []
-          };
-          for (var j = start; j < i; j++) {
-            currentHunk.lines.push({ type: 'context', oldLine: diffPath[j].oldLine, newLine: diffPath[j].newLine, value: diffPath[j].value });
-            if (diffPath[j].oldLine !== -1) currentHunk.oldLines++;
-            if (diffPath[j].newLine !== -1) currentHunk.newLines++;
-          }
-        }
-        currentHunk.lines.push({ type: item.type, oldLine: item.oldLine, newLine: item.newLine, value: item.value });
-        if (item.oldLine !== -1) currentHunk.oldLines++;
-        if (item.newLine !== -1) currentHunk.newLines++;
-        lastChangeIndex = i;
-      } else if (currentHunk) {
-        var remainingContext = 0;
-        for (var k = i; k < diffPath.length && remainingContext < contextLines; k++) {
-          if (diffPath[k].type !== 'equal') break;
-          remainingContext++;
-        }
-        if (remainingContext === contextLines || i === diffPath.length - 1) {
-          for (var j = i; j < i + remainingContext && j < diffPath.length; j++) {
-            currentHunk.lines.push({ type: 'context', oldLine: diffPath[j].oldLine, newLine: diffPath[j].newLine, value: diffPath[j].value });
-            if (diffPath[j].oldLine !== -1) currentHunk.oldLines++;
-            if (diffPath[j].newLine !== -1) currentHunk.newLines++;
-          }
-          hunks.push(currentHunk);
-          currentHunk = null;
-        } else {
-          currentHunk.lines.push({ type: 'context', oldLine: item.oldLine, newLine: item.newLine, value: item.value });
-          if (item.oldLine !== -1) currentHunk.oldLines++;
-          if (item.newLine !== -1) currentHunk.newLines++;
-        }
+      if (diffPath[i].type === 'equal') continue;
+      var start = Math.max(0, i - contextLines);
+      var end = Math.min(diffPath.length, i + contextLines + 1);
+      var last = ranges[ranges.length - 1];
+      if (last && start <= last.end) {
+        last.end = end;
+      } else {
+        ranges.push({ start: start, end: end });
       }
     }
 
-    if (currentHunk) {
-      hunks.push(currentHunk);
+    var hunks = [];
+    var oldSeen = 0, newSeen = 0, pos = 0;
+    for (var r = 0; r < ranges.length; r++) {
+      for (; pos < ranges[r].start; pos++) {
+        oldSeen++;
+        newSeen++;
+      }
+      var hunk = { oldStart: oldSeen, newStart: newSeen, oldLines: 0, newLines: 0, lines: [] };
+      for (; pos < ranges[r].end; pos++) {
+        var item = diffPath[pos];
+        hunk.lines.push({ type: item.type === 'equal' ? 'context' : item.type, oldLine: item.oldLine, newLine: item.newLine, value: item.value });
+        if (item.oldLine !== -1) { hunk.oldLines++; oldSeen++; }
+        if (item.newLine !== -1) { hunk.newLines++; newSeen++; }
+      }
+      hunks.push(hunk);
     }
-
     return hunks;
   }
 
@@ -183,47 +156,22 @@ var diff = (function() {
 
   function applyHunks(originalText, diffResult, acceptedHunkIndices) {
     var oldLines = splitLines(originalText);
-    var newLines = [];
-    var oldLineIdx = 0;
+    var result = [];
+    var oldIdx = 0;
 
     for (var h = 0; h < diffResult.hunks.length; h++) {
       var hunk = diffResult.hunks[h];
-      var isAccepted = acceptedHunkIndices.includes(h);
+      var skip = acceptedHunkIndices.includes(h) ? 'delete' : 'insert';
 
-      while (oldLineIdx < hunk.oldStart) {
-        if (oldLineIdx < oldLines.length) {
-          newLines.push(oldLines[oldLineIdx]);
-        }
-        oldLineIdx++;
+      while (oldIdx < hunk.oldStart) result.push(oldLines[oldIdx++]);
+      for (var i = 0; i < hunk.lines.length; i++) {
+        if (hunk.lines[i].type !== skip) result.push(hunk.lines[i].value);
       }
-
-      if (isAccepted) {
-        for (var i = 0; i < hunk.lines.length; i++) {
-          var line = hunk.lines[i];
-          if (line.type === 'insert' || line.type === 'context') {
-            newLines.push(line.value);
-          }
-        }
-        oldLineIdx = hunk.oldStart + hunk.oldLines;
-      } else {
-        for (var i = 0; i < hunk.lines.length; i++) {
-          var line = hunk.lines[i];
-          if (line.type === 'delete' || line.type === 'context') {
-            if (line.type === 'context' && line.oldLine !== -1) {
-              newLines.push(line.value);
-            }
-          }
-        }
-        oldLineIdx = hunk.oldStart + hunk.oldLines;
-      }
+      oldIdx = hunk.oldStart + hunk.oldLines;
     }
+    while (oldIdx < oldLines.length) result.push(oldLines[oldIdx++]);
 
-    while (oldLineIdx < oldLines.length) {
-      newLines.push(oldLines[oldLineIdx]);
-      oldLineIdx++;
-    }
-
-    return newLines.join('\n') + (originalText.endsWith('\n') ? '\n' : '');
+    return result.join('\n') + (originalText.endsWith('\n') ? '\n' : '');
   }
 
   return {
