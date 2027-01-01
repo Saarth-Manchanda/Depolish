@@ -11,17 +11,33 @@
   };
   var MORE_LANGS = ['c', 'rust', 'php', 'ruby', 'kotlin', 'swift', 'dart', 'scala', 'lua', 'r', 'perl', 'bash', 'sql', 'css', 'powershell'];
   var EXT = { python: 'py', javascript: 'js', typescript: 'ts', html: 'html', java: 'java', cpp: 'cpp', csharp: 'cs', go: 'go', c: 'c', rust: 'rs', php: 'php', ruby: 'rb', kotlin: 'kt', swift: 'swift', dart: 'dart', scala: 'scala', lua: 'lua', r: 'r', perl: 'pl', bash: 'sh', sql: 'sql', css: 'css', powershell: 'ps1' };
-  var DEFAULT_MODEL = 'gemini-3.5-flash-lite';
-  var getModel = function() {
-    var m = store.get(LS.model, '').trim();
-    var check_it = /^gemini-2\.5/.test(m);
-    if (m === '') {
-      return DEFAULT_MODEL;
-    } else if (check_it === true) {
-      return DEFAULT_MODEL;
-    } else {
-      return m;
+
+  var DEFAULT_MODELS = {
+    gemini: 'gemini-3.5-flash-lite',
+    nvidia: 'meta/llama-3.1-405b-instruct',
+    openai: 'gpt-4o',
+    anthropic: 'claude-3-5-sonnet-20241022',
+    deepseek: 'deepseek-chat',
+    groq: 'llama-3.3-70b-versatile',
+    mistral: 'mistral-large-latest',
+    other: 'gpt-4o'
+  };
+
+  var getProvider = function() {
+    var p = store.get(LS.provider, 'gemini').trim();
+    if (!PROVIDERS[p]) {
+      return 'gemini';
     }
+    return p;
+  };
+
+  var getModel = function() {
+    var prov = getProvider();
+    var m = store.get(LS.model, '').trim();
+    if (m === '') {
+      return DEFAULT_MODELS[prov] || 'gemini-3.5-flash-lite';
+    }
+    return m;
   };
 
   var SAMPLES = {
@@ -35,11 +51,23 @@
     html: "<section class=\"status-card\" aria-label=\"Deployment Summary\">\n  <header class=\"card-header\">\n    <h2>Production Build</h2>\n    <span class=\"badge-ok\">Healthy</span>\n  </header>\n  <p class=\"card-meta\">All 42 integration checks passed in 1.8s.</p>\n</section>\n"
   };
 
+  var COMMENT_LEVELS = [
+    { label: 'No comments', rule: 'NO COMMENTS. Do not add any comments or explanations to the code.' },
+    { label: 'Slight explanation', rule: 'SLIGHT EXPLANATION. Add a few (1-3) very brief comments in the code for only the most complex parts.' },
+    { label: 'Well described', rule: 'WELL DESCRIBED. Add helpful comments explaining the logic throughout the code.' },
+    { label: 'Super explanatory', rule: 'SUPER EXPLANATORY. Add verbose, detailed comments explaining every step of the logic, as if for a beginner.' }
+  ];
   var levelVal = parseInt(store.get(LS.lvl, '0'), 10);
   if (isNaN(levelVal)) {
     levelVal = 0;
   }
   var level = Math.min(2, Math.max(0, levelVal));
+
+  var commentIntVal = parseInt(store.get(LS.commentInt, '0'), 10);
+  if (isNaN(commentIntVal)) {
+    commentIntVal = 0;
+  }
+  var commentIntensity = Math.min(3, Math.max(0, commentIntVal));
   var busy = false;
   var lastOutput = '';
   var lastSource = '';

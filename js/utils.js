@@ -5,7 +5,33 @@
     return tempElem;
   };
   var $ = tempHelperFunc1;
-  var LS = { key: 'depolish_gemini_key', model: 'depolish_model', lvl: 'depolish_level', lang: 'depolish_lang' };
+  var LS = {
+    key: 'depolish_gemini_key',
+    provider: 'depolish_provider',
+    model: 'depolish_model',
+    lvl: 'depolish_level',
+    lang: 'depolish_lang',
+    commentInt: 'depolish_comment_int',
+    baseUrl: 'depolish_baseurl'
+  };
+  var migrateLegacyKey = function() {
+    var oldKey = localStorage.getItem('depolish_key');
+    if (oldKey !== null && localStorage.getItem(LS.key) === null) {
+      store.set(LS.key, oldKey);
+      localStorage.removeItem('depolish_key');
+    }
+  };
+  migrateLegacyKey();
+  var PROVIDERS = {
+    gemini: { name: 'Google Gemini', url: 'https://generativelanguage.googleapis.com' },
+    nvidia: { name: 'NVIDIA NIM', url: 'https://integrate.api.nvidia.com' },
+    openai: { name: 'OpenAI', url: 'https://api.openai.com' },
+    anthropic: { name: 'Anthropic', url: 'https://api.anthropic.com' },
+    deepseek: { name: 'DeepSeek', url: 'https://api.deepseek.com' },
+    groq: { name: 'Groq', url: 'https://api.groq.com' },
+    mistral: { name: 'Mistral', url: 'https://api.mistral.ai' },
+    other: { name: 'Generic OpenAI-compatible', url: '' }
+  };
   var store = {
     get: function(k, d) {
       var defaultVal = d !== undefined ? d : '';
@@ -48,3 +74,65 @@
       }
     } catch (err4) {}
   };
+  var readableFetchError = async function(res, providerLabel) {
+    var body = '';
+    try {
+      body = await res.text();
+    } catch (eRead) {}
+    var message = body;
+    try {
+      var j = JSON.parse(body);
+      if (j.error) {
+        if (typeof j.error === 'string') {
+          message = j.error;
+        } else if (j.error.message) {
+          message = j.error.message;
+        } else if (j.error.detail) {
+          message = j.error.detail;
+        }
+      }
+    } catch (eJson) {}
+    if (!message) {
+      message = providerLabel + ' returned HTTP ' + res.status + '.';
+    }
+    var err = new Error(message);
+    err.status = res.status;
+    return err;
+  };
+  var formatEngineLabel = function() {
+    var prov = getProvider();
+    var provName = 'Gemini';
+    if (PROVIDERS[prov]) {
+      provName = PROVIDERS[prov].name;
+    }
+    var m = getModel();
+    var parts = m.split('-');
+    var mapped = [];
+    var idx = 0;
+    while (idx < parts.length) {
+      var part = parts[idx];
+      var formattedPart = part.charAt(0).toUpperCase() + part.slice(1);
+      mapped.push(formattedPart);
+      idx = idx + 1;
+    }
+    return provName + ': ' + mapped.join('-');
+  };
+  var getOpenAICompatBase = function(providerKey, baseUrlStore) {
+    if (providerKey === 'other') {
+      var custom = (baseUrlStore || '').trim();
+      if (custom === '') {
+        return '';
+      }
+      custom = custom.replace(/\/+$/, '');
+      if (!/\/v1$/.test(custom)) {
+        custom = custom + '/v1';
+      }
+      return custom;
+    }
+    var info = PROVIDERS[providerKey];
+    if (!info) {
+      return '';
+    }
+    return info.url.replace(/\/+$/, '') + '/v1';
+  };
+  var OPENAI_COMPAT_JSON_MODE = { nvidia: false, openai: true, deepseek: true, groq: true, mistral: true, other: true };

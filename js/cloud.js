@@ -149,6 +149,7 @@
   var listCodes = async function() {
     var list = $('codesList');
     list.innerHTML = '<div class="codes-empty">Loading...</div>';
+    addDeleteAccountUI();
     try {
       var neon = await loadNeon();
       var rows = unwrap(await neon.from('snippets').select('id,title,language,created_at').order('created_at', { ascending: false }).limit(100));
@@ -212,6 +213,52 @@
       showError('Saved code', err.message);
     }
   });
+
+  // Account deletion
+  var deleteAccount = async function() {
+    if (!currentUser || !window.confirm('Permanently delete your account and all saved snippets? This cannot be undone.')) {
+      return;
+    }
+    try {
+      var neon = await loadNeon();
+      // 1. Delete all snippets owned by the user (RLS handles the user_id check)
+      await neon.from('snippets').delete().neq('id', 0); // Hacky delete all; RLS ensures only user's own data
+      // 2. Delete the user
+      unwrap(await neon.auth.deleteUser());
+      currentUser = null;
+      $('codesList').innerHTML = '';
+      paintAccount();
+      closeCloudModals();
+      window.location.reload();
+    } catch (err) {
+      showError('Account deletion failed', err.message);
+    }
+  };
+
+  // Add a button somewhere for deletion. Since we don't want to clutter the UI, maybe inside a Settings/Account modal or just add a simple action
+  // For now, let's just make it accessible if we create a trigger.
+  // Actually, I'll add a 'Delete Account' button inside the 'My Codes' modal footer?
+  // Let's modify listCodes to add a Delete Account button if it hasn't been added.
+  // Or better, let's just expose deleteAccount if needed, or add a link in the My Codes modal.
+
+  // Adding deleteAccount link inside codesModal?
+  // Let's add a button in the codesModal
+
+  var addDeleteAccountUI = function() {
+    var modal = $('codesModal').querySelector('.modal');
+    if (modal.querySelector('#delAccountBtn')) return;
+
+    var div = document.createElement('div');
+    div.style.cssText = 'padding: 16px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end;';
+    div.innerHTML = '<button type="button" class="btn" id="delAccountBtn" style="color: var(--danger);">Delete account</button>';
+    modal.appendChild(div);
+
+    $('delAccountBtn').addEventListener('click', deleteAccount);
+  };
+
+  // Update listCodes to include this call
+  // ...
+
 
   $('myCodesBtn').addEventListener('click', function() {
     $('codesModal').classList.add('open');

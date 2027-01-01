@@ -17,12 +17,17 @@
     {
       sel: '#openSettings',
       title: 'Add your API key',
-      text: 'Depolish uses Gemini. Click API Key, paste your own key and press Save. The key stays in this browser.'
+      text: 'Depolish uses your chosen LLM provider. Click API Key, select a provider, paste your key and press Save. The key stays in this browser.'
     },
     {
       sel: '#intensity',
       title: 'Pick a mess level',
       text: 'Choose how messy the rewrite gets: Mildly Junior, Overthinking Dev or Maximum Spaghetti.'
+    },
+    {
+      sel: '#commentSlider',
+      title: 'Choose comment style',
+      text: 'Slide to set comment intensity: None (no comments), Light (few comments on complex parts), Medium (helpful comments throughout), or Heavy (super explanatory).'
     },
     {
       sel: '#humanizeBtn',

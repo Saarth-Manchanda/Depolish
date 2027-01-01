@@ -2,35 +2,39 @@
 
   var setSystem = function(state) {
     var chip = $('sysChip');
+    if (!chip) return;
     chip.className = 'status-inline';
     var dot = chip.querySelector('.dot');
-    dot.classList.remove('pulse');
+    if (dot) dot.classList.remove('pulse');
+    var textEl = $('sysText');
     if (state === 'ready') {
-      $('sysText').textContent = 'System: Ready';
+      if (textEl) textEl.textContent = 'System: Ready';
       chip.classList.add('ready');
     } else if (state === 'busy') {
-      $('sysText').textContent = 'System: Processing';
+      if (textEl) textEl.textContent = 'System: Processing';
       chip.classList.add('busy');
-      dot.classList.add('pulse');
+      if (dot) dot.classList.add('pulse');
     } else {
-      $('sysText').textContent = 'System: Fault';
+      if (textEl) textEl.textContent = 'System: Fault';
       chip.classList.add('fault');
     }
   };
   var setBadge = function(kind) {
     var b = $('statusBadge');
+    if (!b) return;
     b.className = 'chip';
+    var textEl = $('statusText');
     if (kind === 'ok') {
       b.classList.add('blue');
-      $('statusText').textContent = 'Verified: Functionality preserved';
+      if (textEl) textEl.textContent = 'Verified: Functionality preserved';
     } else if (kind === 'busy') {
       b.classList.add('orange');
-      $('statusText').textContent = 'Processing...';
+      if (textEl) textEl.textContent = 'Processing...';
     } else if (kind === 'err') {
       b.classList.add('red');
-      $('statusText').textContent = 'Run failed';
+      if (textEl) textEl.textContent = 'Run failed';
     } else {
-      $('statusText').textContent = 'Awaiting input';
+      if (textEl) textEl.textContent = 'Awaiting input';
     }
   };
   var showError = function(title, msg) {
@@ -44,17 +48,8 @@
   $('bannerClose').addEventListener('click', hideError);
 
   var updateEngineLabel = function() {
-    var m = getModel();
-    var parts = m.split('-');
-    var mapped = [];
-    var idx = 0;
-    while (idx < parts.length) {
-      var part = parts[idx];
-      var formattedPart = part.charAt(0).toUpperCase() + part.slice(1);
-      mapped.push(formattedPart);
-      idx = idx + 1;
-    }
-    $('engineText').textContent = 'Engine: ' + mapped.join('-');
+    var engineEl = $('engineLabel');
+    if (engineEl) engineEl.textContent = formatEngineLabel();
   };
   var updateKeyDot = function() {
     var hasKey = store.get(LS.key).trim() !== '';
@@ -121,6 +116,9 @@
     var isExpanded = $('drawerToggle').getAttribute('aria-expanded') !== 'true';
     setDrawer(isExpanded);
   });
+  $('resetDiffBtn').addEventListener('click', function() {
+    resetDiff();
+  });
   var renderChanges = function(list) {
     var countText = list.length + ' change';
     if (list.length !== 1) {
@@ -145,6 +143,179 @@
     } else {
       $('changeList').innerHTML = '<div style="padding:14px 12px;color:var(--muted);font-size:12.5px;">The model returned no change notes.</div>';
     }
+  };
+
+  var lastDiffResult = null;
+  var acceptedHunks = [];
+  var rejectedHunks = [];
+
+  var renderDiffView = function(source, output) {
+    if (!source || !output) {
+      $('changeList').innerHTML = '<div style="padding:14px 12px;color:var(--muted);font-size:12.5px;">No diff available.</div>';
+      $('resetDiffBtn').style.display = 'none';
+      return;
+    }
+    lastDiffResult = diff.computeDiff(source, output, 3);
+    acceptedHunks = [];
+    rejectedHunks = [];
+    var diffHtml = diff.renderDiff(lastDiffResult);
+    $('changeList').innerHTML = diffHtml;
+
+    var container = $('changeList').querySelector('.diff-container');
+    if (container) {
+      container.addEventListener('click', function(e) {
+        var acceptBtn = e.target.closest('.diff-accept');
+        var rejectBtn = e.target.closest('.diff-reject');
+        if (acceptBtn) {
+          var hunkIndex = parseInt(acceptBtn.dataset.hunkIndex, 10);
+          acceptHunk(hunkIndex);
+        } else if (rejectBtn) {
+          var hunkIndex = parseInt(rejectBtn.dataset.hunkIndex, 10);
+          rejectHunk(hunkIndex);
+        }
+      });
+    }
+    updateDiffSummary();
+    $('resetDiffBtn').style.display = '';
+  };
+
+  var acceptHunk = function(hunkIndex) {
+    if (!lastDiffResult) return;
+    if (!acceptedHunks.includes(hunkIndex)) {
+      acceptedHunks.push(hunkIndex);
+    }
+    rejectedHunks = rejectedHunks.filter(function(i) { return i !== hunkIndex; });
+    updateHunkUI(hunkIndex, 'accepted');
+    updateDiffSummary();
+    applyAcceptedHunks();
+  };
+
+  var rejectHunk = function(hunkIndex) {
+    if (!lastDiffResult) return;
+    if (!rejectedHunks.includes(hunkIndex)) {
+      rejectedHunks.push(hunkIndex);
+    }
+    acceptedHunks = acceptedHunks.filter(function(i) { return i !== hunkIndex; });
+    updateHunkUI(hunkIndex, 'rejected');
+    updateDiffSummary();
+    applyAcceptedHunks();
+  };
+
+  var updateHunkUI = function(hunkIndex, state) {
+    var hunkEl = $('changeList').querySelector('.diff-hunk[data-hunk-index="' + hunkIndex + '"]');
+    if (!hunkEl) return;
+    var acceptBtn = hunkEl.querySelector('.diff-accept');
+    var rejectBtn = hunkEl.querySelector('.diff-reject');
+    hunkEl.classList.remove('accepted', 'rejected', 'pending');
+    hunkEl.classList.add(state);
+    if (state === 'accepted') {
+      acceptBtn.disabled = true;
+      acceptBtn.style.opacity = '0.5';
+      rejectBtn.disabled = false;
+      rejectBtn.style.opacity = '';
+    } else if (state === 'rejected') {
+      rejectBtn.disabled = true;
+      rejectBtn.style.opacity = '0.5';
+      acceptBtn.disabled = false;
+      acceptBtn.style.opacity = '';
+    } else {
+      acceptBtn.disabled = false;
+      acceptBtn.style.opacity = '';
+      rejectBtn.disabled = false;
+      rejectBtn.style.opacity = '';
+    }
+  };
+
+  var updateDiffSummary = function() {
+    var total = lastDiffResult ? lastDiffResult.hunks.length : 0;
+    var accepted = acceptedHunks.length;
+    var rejected = rejectedHunks.length;
+    var pending = total - accepted - rejected;
+    var summaryEl = $('changeList').querySelector('.diff-summary');
+    if (!summaryEl) {
+      summaryEl = document.createElement('div');
+      summaryEl.className = 'diff-summary';
+      var changeList = $('changeList');
+      if (changeList.firstChild) {
+        changeList.insertBefore(summaryEl, changeList.firstChild);
+      } else {
+        changeList.appendChild(summaryEl);
+      }
+    }
+    var acceptAllHtml = '';
+    var rejectAllHtml = '';
+    if (pending > 0) {
+      acceptAllHtml = '<button type="button" class="btn btn-sm diff-accept-all" title="Accept all pending hunks"><i data-lucide="check-check"></i>Accept All</button>';
+      rejectAllHtml = '<button type="button" class="btn btn-sm diff-reject-all" title="Reject all pending hunks"><i data-lucide="x-x"></i>Reject All</button>';
+    }
+    summaryEl.innerHTML =
+      '<span class="stat accepted"><span class="dot"></span>' + accepted + ' accepted</span>' +
+      '<span class="stat rejected"><span class="dot"></span>' + rejected + ' rejected</span>' +
+      '<span class="stat pending"><span class="dot"></span>' + pending + ' pending</span>' +
+      '<div class="diff-bulk-actions" style="margin-left:auto;display:flex;gap:6px;">' + acceptAllHtml + rejectAllHtml + '</div>';
+
+    var acceptAllBtn = summaryEl.querySelector('.diff-accept-all');
+    var rejectAllBtn = summaryEl.querySelector('.diff-reject-all');
+    if (acceptAllBtn) {
+      acceptAllBtn.addEventListener('click', function() {
+        acceptAllHunks();
+      });
+    }
+    if (rejectAllBtn) {
+      rejectAllBtn.addEventListener('click', function() {
+        rejectAllHunks();
+      });
+    }
+    refreshIcons();
+  };
+
+  var acceptAllHunks = function() {
+    if (!lastDiffResult) return;
+    for (var i = 0; i < lastDiffResult.hunks.length; i++) {
+      if (!acceptedHunks.includes(i) && !rejectedHunks.includes(i)) {
+        acceptedHunks.push(i);
+        updateHunkUI(i, 'accepted');
+      }
+    }
+    updateDiffSummary();
+    applyAcceptedHunks();
+  };
+
+  var rejectAllHunks = function() {
+    if (!lastDiffResult) return;
+    for (var i = 0; i < lastDiffResult.hunks.length; i++) {
+      if (!acceptedHunks.includes(i) && !rejectedHunks.includes(i)) {
+        rejectedHunks.push(i);
+        updateHunkUI(i, 'rejected');
+      }
+    }
+    updateDiffSummary();
+    applyAcceptedHunks();
+  };
+
+  var applyAcceptedHunks = function() {
+    if (!lastDiffResult || !lastSource) return;
+    var newCode = diff.applyHunks(lastSource, lastDiffResult, acceptedHunks);
+    lastOutput = newCode;
+    var lang = effLang(lastSource);
+    renderOutput(newCode, lang);
+    $('outEmpty').style.display = 'none';
+    $('copyBtn').disabled = false;
+    $('dlBtn').disabled = false;
+  };
+
+  var resetDiff = function() {
+    lastDiffResult = null;
+    acceptedHunks = [];
+    rejectedHunks = [];
+    lastOutput = lastSource;
+    var lang = effLang(lastSource);
+    renderOutput(lastOutput, lang);
+    renderChanges([]);
+    $('elapsed').style.display = 'none';
+    setDrawer(false);
+    setBadge('idle');
+    $('resetDiffBtn').style.display = 'none';
   };
 
   var flashTip = function(el, text) {
@@ -348,3 +519,36 @@
     iInt = iInt + 1;
   }
   paintLevel();
+
+  var paintCommentLevel = function() {
+    var slider = $('commentSlider');
+    if (slider) {
+      slider.value = commentIntensity;
+    }
+    var labels = document.querySelectorAll('.slider-label');
+    var iLabel = 0;
+    while (iLabel < labels.length) {
+      var l = labels[iLabel];
+      var lvlNum = parseInt(l.dataset.level, 10);
+      if (lvlNum === commentIntensity) {
+        l.classList.add('active');
+      } else {
+        l.classList.remove('active');
+      }
+      iLabel = iLabel + 1;
+    }
+  };
+
+  var commentSlider = $('commentSlider');
+  if (commentSlider) {
+    commentSlider.addEventListener('input', function() {
+      var val = parseInt(commentSlider.value, 10);
+      if (!isNaN(val)) {
+        commentIntensity = Math.min(3, Math.max(0, val));
+        store.set(LS.commentInt, String(commentIntensity));
+        paintCommentLevel();
+      }
+    });
+  }
+
+  paintCommentLevel();

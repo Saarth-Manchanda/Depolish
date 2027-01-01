@@ -70,9 +70,10 @@
       </div>
 
       <dl class="spec">
-        <div><dt>Engine</dt><dd>Gemini</dd></div>
+        <div><dt>Engine</dt><dd id="engineLabel">Gemini</dd></div>
         <div><dt>Languages</dt><dd>23</dd></div>
         <div><dt>Intensity</dt><dd>03 levels</dd></div>
+        <div><dt>Comments</dt><dd>04 settings</dd></div>
         <div><dt>API key</dt><dd>Yours</dd></div>
       </dl>
     </section>
@@ -109,13 +110,14 @@
         <p class="label">[ 02 / Process ]</p>
         <h2 id="how-h">Same code underneath</h2>
       </div>
-      <p class="body">Depolish sends your code to Gemini with strict rules: change how it looks, never what it does.</p>
+      <p class="body">Depolish sends your code to your chosen LLM provider with strict rules: change how it looks, never what it does.</p>
 
       <table class="ledger" data-reveal>
         <thead><tr><th scope="col">Step</th><th scope="col">What you do</th><th scope="col">No.</th></tr></thead>
         <tbody>
           <tr><td>Paste your code</td><td>Drop in anything clean, optimized or AI-generated. Language is auto-detected, or pick one.</td><td>01</td></tr>
           <tr><td>Pick the mess level</td><td>Mildly Junior, Overthinking Dev or Maximum Spaghetti. Higher levels rewrite more.</td><td>02</td></tr>
+          <tr><td>Adjust comments</td><td>Slide to control comment intensity: None, Light, Medium, or Super explanatory.</td><td>02a</td></tr>
           <tr><td>Humanize and copy</td><td>Get the rewrite plus a list of exactly what changed. Copy it or download the file.</td><td>03</td></tr>
         </tbody>
       </table>
@@ -127,7 +129,7 @@
       <p class="body">Both versions return the same list for every input. Comments and type hints are gone, names are plainer, and the comprehension became a loop.</p>
 
       <div class="split notes">
-        <div><p class="label">What changes</p><p class="body">Comments and docstrings stripped. Descriptive names swapped for plain ones. One-liners unrolled into loops with temp variables. A few harmless redundant checks.</p></div>
+        <div><p class="label">What changes</p><p class="body">Comments and docstrings stripped or rewritten based on comment intensity setting. Descriptive names swapped for plain ones. One-liners unrolled into loops with temp variables. A few harmless redundant checks.</p></div>
         <div><p class="label">What stays</p><p class="body">Logic, edge cases and output. Public names, entry points and anything other code depends on are left alone so nothing breaks.</p></div>
       </div>
     </section>
@@ -142,12 +144,13 @@
       <ul class="limits" data-reveal>
         <li>If your school, employer, interviewer or an open-source project bans AI or requires you to disclose it, follow that. This tool changes how code looks, not whether you're being straight with people.</li>
         <li>Nothing here can guarantee code passes any detector or reviewer.</li>
-        <li>Gemini checks equivalence by reasoning, it doesn't run your code. Test the output before you use it.</li>
+        <li>Your provider checks equivalence by reasoning, it doesn't run your code. Test the output before you use it.</li>
         <li>Understand what you ship. Code you can't explain will fail you long before a detector does.</li>
       </ul>
       <ul class="figures">
         <li><strong>23</strong><span>Languages</span></li>
         <li><strong>03</strong><span>Mess levels</span></li>
+        <li><strong>04</strong><span>Comment levels</span></li>
         <li><strong>00</strong><span>Times your code is run</span></li>
       </ul>
     </section>
@@ -158,7 +161,7 @@
     <div class="foot">
       <div>
         <a class="foot-cta" href="#app">Open the tool ↗</a>
-        <p>Bring your own Gemini API key. It stays in your browser.</p>
+        <p>Bring your own API key. It stays in your browser.</p>
       </div>
       <div>
         <p>Depolish // Unit 01</p>
@@ -287,7 +290,10 @@
             <span class="chip" id="changeCount">0 changes</span>
             <span class="chip mono" id="elapsed" style="display:none;"></span>
           </div>
-          <i data-lucide="chevron-down" id="drawerChevron" style="width:16px;height:16px;color:var(--muted);transition:transform .2s;"></i>
+          <div class="flex items-center gap-2">
+            <button type="button" class="btn btn-sm" id="resetDiffBtn" title="Reject all changes and restore original" style="display:none;"><i data-lucide="rotate-ccw"></i>Reset</button>
+            <i data-lucide="chevron-down" id="drawerChevron" style="width:16px;height:16px;color:var(--muted);transition:transform .2s;"></i>
+          </div>
         </button>
         <div class="drawer-body" id="drawerBody" style="max-height:0;">
           <div id="changeList" style="max-height:220px;overflow:auto;">
@@ -302,28 +308,38 @@
   </main>
 
   <footer class="app-foot">
-    <div class="grid grid-cols-1 md:grid-cols-3 items-center gap-3 px-4 py-3">
-      <div class="flex flex-wrap items-center justify-center md:justify-start gap-4">
-        <span class="status-inline ready" id="sysChip"><span class="dot"></span><span id="sysText">System: Ready</span></span>
-        <span class="status-inline engine"><span class="dot"></span><span id="engineText">Engine: Gemini-3.5-Flash-Lite</span></span>
-      </div>
-
-      <div class="flex flex-col items-center gap-2">
-        <div class="flex items-center gap-2">
-          <span class="label hidden sm:inline">Intensity</span>
+    <div class="foot-controls">
+      <div class="foot-row">
+        <div class="foot-group">
+          <span class="label">Intensity</span>
           <div class="seg" id="intensity" role="group" aria-label="Humanization intensity">
             <button type="button" data-lvl="0" aria-pressed="true">Mildly Junior</button>
             <button type="button" data-lvl="1" aria-pressed="false">Overthinking Dev</button>
             <button type="button" data-lvl="2" aria-pressed="false">Maximum Spaghetti</button>
           </div>
         </div>
+
+        <div class="foot-group">
+          <span class="label">Comments</span>
+          <div class="slider-group">
+            <input type="range" id="commentSlider" min="0" max="3" value="0" step="1" aria-label="Comment intensity">
+            <div class="slider-labels">
+              <span class="slider-label active" data-level="0">None</span>
+              <span class="slider-label" data-level="1">Light</span>
+              <span class="slider-label" data-level="2">Medium</span>
+              <span class="slider-label" data-level="3">Heavy</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="foot-row foot-row-action">
         <button type="button" class="btn btn-primary" id="humanizeBtn">
           <span id="humanizeIcon"><i data-lucide="wand-sparkles"></i></span>
           <span id="humanizeLabel">Humanize Code</span>
         </button>
+        <span class="label foot-hint">Ctrl / ⌘ + Enter to run</span>
       </div>
-
-      <div class="label hidden md:block text-right">Ctrl / ⌘ + Enter to run</div>
     </div>
   </footer>
 
@@ -350,16 +366,36 @@
       </div>
       <div style="padding:16px;display:flex;flex-direction:column;gap:14px;">
         <div>
-          <label class="label field-label" for="keyInput">Gemini API Key</label>
+          <label class="label field-label" for="providerSel">Provider</label>
+          <select id="providerSel" class="field" style="width:100%;">
+            <option value="gemini">Google Gemini</option>
+            <option value="nvidia">NVIDIA NIM</option>
+            <option value="openai">OpenAI</option>
+            <option value="anthropic">Anthropic</option>
+            <option value="deepseek">DeepSeek</option>
+            <option value="groq">Groq</option>
+            <option value="mistral">Mistral</option>
+            <option value="other">Generic OpenAI-compatible</option>
+          </select>
+        </div>
+        <div>
+          <label class="label field-label" id="keyLabel" for="keyInput">Gemini API Key</label>
           <div class="flex gap-2">
             <input id="keyInput" type="password" class="field mono flex-1" placeholder="AIza..." autocomplete="off" spellcheck="false" style="min-width:0;" />
             <button type="button" class="btn" id="keyEye" aria-label="Show or hide key"><i data-lucide="eye"></i></button>
           </div>
-          <p style="font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.5;">
+          <p id="keyHelp" style="font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.5;">
             Stored only in this browser's localStorage and sent directly to Google. Get a key at
             <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline;">aistudio.google.com/apikey</a>.
             Anyone with access to this browser profile can read it.
           </p>
+        </div>
+        <div>
+          <label class="label field-label" id="baseUrlLabel" for="baseUrlInput">Base URL</label>
+          <div id="baseUrlWrap" style="display:none;">
+            <input id="baseUrlInput" type="text" class="field mono flex-1" placeholder="https://your-proxy.example.com/v1" autocomplete="off" spellcheck="false" style="min-width:0;" />
+          </div>
+          <p id="baseUrlHelp" style="font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.5;"></p>
         </div>
         <div>
           <label class="label field-label" for="modelSel">Model</label>
@@ -372,7 +408,7 @@
             <option value="gemini-3.6-flash"></option>
             <option value="gemini-3.5-flash"></option>
           </datalist>
-          <p style="font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.5;">
+          <p id="modelHelp" style="font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.5;">
             Google retires models often. If you get "model not found", enter your key and press <b>List</b> to see what it can use.
           </p>
         </div>
@@ -420,6 +456,7 @@
   </div>
 </div>
 
+<script src="js/diff.js"></script>
 <script src="js/utils.js"></script>
 <script src="js/config.js"></script>
 <script src="js/highlight.js"></script>
