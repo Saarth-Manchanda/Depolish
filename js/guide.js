@@ -16,8 +16,9 @@
     },
     {
       sel: '#openSettings',
+      menu: true,
       title: 'Add your API key',
-      text: 'Depolish uses your chosen LLM provider. Click API Key, select a provider, paste your key and press Save. The key stays in this browser.'
+      text: 'Depolish uses your chosen LLM provider. Open Menu, choose API Key, select a provider, paste your key and press Save. The key stays in this browser.'
     },
     {
       sel: '#intensity',
@@ -36,11 +37,13 @@
     },
     {
       sel: '#drawer',
+      tab: 'diff',
       title: 'Read what changed',
-      text: 'After a run, Diff summary shows each changed block. Red lines are your original code, green lines are the rewrite.'
+      text: 'After a run, the Diff summary tab shows each changed block. Red lines are your original code, green lines are the rewrite.'
     },
     {
       sel: '#drawer',
+      tab: 'diff',
       title: 'Accept or reject changes',
       text: 'Every change starts out applied to the Output. Reject puts your original lines back for that block, and Accept keeps the rewrite. Accept All and Reject All handle the blocks still pending. Reset restores your original code. Test the output before you use it.'
     }
@@ -98,6 +101,12 @@
     if (!step) {
       finish();
       return;
+    }
+    if (step.tab && typeof setRightTab === 'function') {
+      setRightTab(step.tab);
+    }
+    if (typeof setMoreMenu === 'function') {
+      setMoreMenu(step.menu === true);
     }
     var el = document.querySelector(step.sel);
     if (!el) {
@@ -184,6 +193,9 @@
     }
     card.classList.remove('open');
     spot.classList.remove('show');
+    if (typeof setMoreMenu === 'function') {
+      setMoreMenu(false);
+    }
     clearTarget();
     clearTimeout(placeTimer);
   }

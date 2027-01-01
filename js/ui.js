@@ -98,22 +98,73 @@
     refreshIcons();
   };
 
-  var setDrawer = function(open) {
-    $('drawer').classList.toggle('open', open === true);
-    $('drawerToggle').setAttribute('aria-expanded', String(open));
-    var rotVal = 'rotate(0)';
-    if (open === true) {
-      rotVal = 'rotate(180deg)';
-    }
-    $('drawerChevron').style.transform = rotVal;
+  var rightTabs = {
+    output: { tab: $('tabOutput'), panel: $('outputPanel') },
+    diff: { tab: $('tabDiff'), panel: $('drawer') }
   };
-  $('drawerToggle').addEventListener('click', function() {
-    var isExpanded = $('drawerToggle').getAttribute('aria-expanded') !== 'true';
-    setDrawer(isExpanded);
+  var setRightTab = function(name, focusTab) {
+    var target = rightTabs[name] ? name : 'output';
+    Object.keys(rightTabs).forEach(function(key) {
+      var pair = rightTabs[key];
+      var isActive = key === target;
+      pair.tab.classList.toggle('active', isActive);
+      pair.tab.setAttribute('aria-selected', String(isActive));
+      pair.tab.tabIndex = isActive ? 0 : -1;
+      pair.panel.classList.toggle('active', isActive);
+    });
+    if (focusTab === true && rightTabs[target]) {
+      rightTabs[target].tab.focus();
+    }
+  };
+  var setDrawer = function(open) {
+    setRightTab(open === true ? 'diff' : 'output');
+  };
+  Object.keys(rightTabs).forEach(function(key) {
+    var pair = rightTabs[key];
+    pair.tab.addEventListener('click', function() {
+      setRightTab(key);
+    });
+    pair.tab.addEventListener('keydown', function(e) {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      var nextKey = (key === 'output') ? 'diff' : 'output';
+      setRightTab(nextKey, true);
+    });
   });
   $('resetDiffBtn').addEventListener('click', function() {
     resetDiff();
   });
+
+  var moreMenuBtn = $('moreMenuBtn');
+  var moreMenu = $('moreMenu');
+  var setMoreMenu = function(open) {
+    if (!moreMenuBtn || !moreMenu) return;
+    var isOpen = open === true;
+    moreMenu.classList.toggle('open', isOpen);
+    moreMenuBtn.setAttribute('aria-expanded', String(isOpen));
+  };
+  if (moreMenuBtn && moreMenu) {
+    moreMenuBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      setMoreMenu(!moreMenu.classList.contains('open'));
+    });
+    moreMenu.addEventListener('click', function(e) {
+      if (e.target.closest('#myCodesBtn') || e.target.closest('#openSettings')) {
+        setMoreMenu(false);
+      }
+    });
+    document.addEventListener('click', function(e) {
+      if (!moreMenu.classList.contains('open')) return;
+      if (!moreMenu.contains(e.target) && !moreMenuBtn.contains(e.target)) {
+        setMoreMenu(false);
+      }
+    });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        setMoreMenu(false);
+      }
+    });
+  }
   var renderChanges = function(list) {
     var countText = list.length + ' change';
     if (list.length !== 1) {
@@ -319,12 +370,19 @@
   };
 
   var flashTip = function(el, text) {
+    if (!el) {
+      return;
+    }
     if (text) {
       el.textContent = text;
     }
     el.classList.add('show');
-    setTimeout(function() {
+    clearTimeout(el._tipTimer);
+    el._tipTimer = setTimeout(function() {
       el.classList.remove('show');
+      if (el.dataset.default) {
+        el.textContent = el.dataset.default;
+      }
     }, 1400);
   };
   var copyText = async function(text) {

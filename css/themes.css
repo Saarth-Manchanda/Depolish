@@ -51,6 +51,8 @@ select.field.theme-pick { font-size: .64rem; letter-spacing: .1em; text-transfor
 :root[data-theme="fluid"] { background: var(--bg); }
 :root[data-theme="fluid"] .marks { display: none; }
 
+:root[data-theme="fluid"] .menu-panel { background: rgba(30, 27, 58, .92); border-radius: 16px !important; box-shadow: var(--shine); }
+:root[data-theme="fluid"] :is(.pane-tabs, .pane-tab) { border-radius: 999px !important; }
 :root[data-theme="fluid"] :is(.panel, .modal, .split.notes > div, .ledger, .limits, .figures, .spec) {
   background: var(--glass); border: 1px solid var(--line); border-radius: 24px !important; box-shadow: var(--shine);
   -webkit-backdrop-filter: blur(22px) saturate(150%); backdrop-filter: blur(22px) saturate(150%);

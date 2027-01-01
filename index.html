@@ -199,16 +199,29 @@
 
         <div class="rule hidden sm:block"></div>
 
-        <select class="field theme-pick" aria-label="Theme">
-          <option value="industrial">Industrial</option>
-          <option value="ember">Ember</option>
-          <option value="mint">Mint</option>
-          <option value="paper">Paper</option>
-          <option value="fluid">Fluid glass</option>
-        </select>
-        <button type="button" class="btn" id="myCodesBtn" style="display:none"><i data-lucide="folder"></i>My Codes</button>
         <button type="button" class="btn" data-account><i data-lucide="user"></i><span>Log in</span></button>
-        <button type="button" class="btn" id="openSettings"><i data-lucide="key-round"></i><span>API Key</span><span class="dot" id="keyDot" style="color:var(--danger)"></span></button>
+
+        <div class="menu-wrap">
+          <button type="button" class="btn" id="moreMenuBtn" aria-haspopup="true" aria-expanded="false" aria-controls="moreMenu">
+            <i data-lucide="sliders-horizontal"></i><span>Menu</span><i data-lucide="chevron-down" class="menu-chevron"></i>
+          </button>
+          <div class="menu-panel" id="moreMenu" role="menu">
+            <div class="menu-field">
+              <span class="label">Theme</span>
+              <select class="field theme-pick" aria-label="Theme">
+                <option value="industrial">Industrial</option>
+                <option value="ember">Ember</option>
+                <option value="mint">Mint</option>
+                <option value="paper">Paper</option>
+                <option value="fluid">Fluid glass</option>
+              </select>
+            </div>
+            <button type="button" class="menu-item" id="myCodesBtn" role="menuitem" style="display:none"><i data-lucide="folder"></i><span>My Codes</span></button>
+            <button type="button" class="menu-item" id="openSettings" role="menuitem">
+              <i data-lucide="key-round"></i><span>API Key</span><span class="dot" id="keyDot" style="color:var(--danger);margin-left:auto;"></span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </header>
@@ -247,58 +260,67 @@
       </div>
     </section>
 
-    <section class="col">
-      <div class="panel grow" style="position:relative;">
-        <div class="panel-head">
-          <div class="flex items-center gap-2 flex-wrap">
-            <span class="label">[ 02 / Output ]</span>
-            <span class="chip" id="statusBadge" title="Equivalence is traced by the model; it is not executed."><span class="dot"></span><span id="statusText">Awaiting input</span></span>
-          </div>
-          <div class="flex gap-1.5">
-            <button type="button" class="btn" id="saveBtn" title="Signed-in runs are also saved automatically"><i data-lucide="save"></i>Save<span class="tip" id="saveTip">Saved</span></button>
-            <button type="button" class="btn" id="copyBtn" disabled><i data-lucide="copy"></i>Copy Code<span class="tip" id="copyTip">Copied!</span></button>
-            <button type="button" class="btn" id="dlBtn" disabled><i data-lucide="download"></i>Download File</button>
-          </div>
-        </div>
-        <div class="editor">
-          <div class="gutter"><div id="outNums">1</div></div>
-          <div class="code-wrap">
-            <pre class="code-view" id="outView"><code id="outCode"></code></pre>
-            <div class="empty-state" id="outEmpty">
-              <div class="empty-box">
-                <div class="empty-title">Output bay empty</div>
-                <div class="fine-text">Paste code on the left, choose an intensity below, and run <span class="hot">Humanize Code</span>.</div>
-                <button type="button" class="btn" id="loadSampleBtn">
-                  Load Sample Code
-                </button>
-              </div>
-            </div>
-          </div>
-          <div class="busy-veil" id="busy" style="display:none;">
-            <div style="width:60%;max-width:280px;"><div class="progress-run"></div></div>
-            <div class="label hot">Injecting human imperfection...</div>
-            <div id="busyTimer" class="mono" style="font-size:11px;color:var(--muted);">0.0s</div>
-            <div id="busyNote" style="font-size:11.5px;color:var(--muted);min-height:15px;"></div>
-          </div>
-        </div>
+    <section class="col pane-col">
+      <div class="pane-tabs" role="tablist" aria-label="Right pane">
+        <button type="button" class="pane-tab" id="tabOutput" role="tab" aria-selected="true" aria-controls="outputPanel">
+          <span class="label">[ 02 / Output ]</span>
+        </button>
+        <button type="button" class="pane-tab" id="tabDiff" role="tab" aria-selected="false" aria-controls="drawer" tabindex="-1">
+          <span class="label">[ 03 / Diff summary ]</span>
+          <span class="chip" id="changeCount">0 changes</span>
+        </button>
       </div>
 
-      <div class="panel" id="drawer">
-        <div class="panel-head">
-          <button type="button" id="drawerToggle" class="drawer-toggle" aria-expanded="false" aria-controls="drawerBody">
-            <span class="label">[ 03 / Diff summary ]</span>
-            <span class="chip" id="changeCount">0 changes</span>
-            <span class="chip mono" id="elapsed" style="display:none;"></span>
-            <i data-lucide="chevron-down" id="drawerChevron" style="width:16px;height:16px;color:var(--muted);transition:transform .2s;"></i>
-          </button>
-          <button type="button" class="btn" id="resetDiffBtn" title="Reject all changes and restore original" style="display:none;"><i data-lucide="rotate-ccw"></i>Reset</button>
-        </div>
-        <div class="drawer-body" id="drawerBody">
-          <div id="changeList">
-            <div style="padding:14px 12px;color:var(--muted);font-size:12.5px;">No run yet. Applied humanizations will be listed here.</div>
+      <div class="pane-body">
+        <div class="panel tab-panel active" id="outputPanel" role="tabpanel" aria-labelledby="tabOutput">
+          <div class="panel-head">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="chip" id="statusBadge" title="Equivalence is traced by the model; it is not executed."><span class="dot"></span><span id="statusText">Awaiting input</span></span>
+            </div>
+            <div class="tool-group">
+              <button type="button" class="btn icon-btn" id="saveBtn" aria-label="Save code"><i data-lucide="save"></i><span class="tip" id="saveTip" data-default="Save">Save</span></button>
+              <button type="button" class="btn icon-btn" id="copyBtn" aria-label="Copy code" disabled><i data-lucide="copy"></i><span class="tip" id="copyTip" data-default="Copy code">Copy code</span></button>
+              <button type="button" class="btn icon-btn" id="dlBtn" aria-label="Download file" disabled><i data-lucide="download"></i><span class="tip">Download file</span></button>
+            </div>
           </div>
-          <div class="fine">
-            Equivalence is traced by the model, not executed. Run your own tests on the output before relying on it.
+          <div class="editor">
+            <div class="gutter"><div id="outNums">1</div></div>
+            <div class="code-wrap">
+              <pre class="code-view" id="outView"><code id="outCode"></code></pre>
+              <div class="empty-state" id="outEmpty">
+                <div class="empty-box">
+                  <div class="empty-title">Output bay empty</div>
+                  <div class="fine-text">Paste code on the left, choose an intensity below, and run <span class="hot">Humanize Code</span>.</div>
+                  <button type="button" class="btn" id="loadSampleBtn">
+                    Load Sample Code
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="busy-veil" id="busy" style="display:none;">
+              <div style="width:60%;max-width:280px;"><div class="progress-run"></div></div>
+              <div class="label hot">Injecting human imperfection...</div>
+              <div id="busyTimer" class="mono" style="font-size:11px;color:var(--muted);">0.0s</div>
+              <div id="busyNote" style="font-size:11.5px;color:var(--muted);min-height:15px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel tab-panel" id="drawer" role="tabpanel" aria-labelledby="tabDiff">
+          <div class="panel-head">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="label">Review changes</span>
+              <span class="chip mono" id="elapsed" style="display:none;"></span>
+            </div>
+            <button type="button" class="btn" id="resetDiffBtn" title="Reject all changes and restore original" style="display:none;"><i data-lucide="rotate-ccw"></i>Reset</button>
+          </div>
+          <div class="drawer-body" id="drawerBody">
+            <div id="changeList">
+              <div style="padding:14px 12px;color:var(--muted);font-size:12.5px;">No run yet. Applied humanizations will be listed here.</div>
+            </div>
+            <div class="fine">
+              Equivalence is traced by the model, not executed. Run your own tests on the output before relying on it.
+            </div>
           </div>
         </div>
       </div>
