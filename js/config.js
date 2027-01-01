@@ -14,7 +14,7 @@
 
   var DEFAULT_MODELS = {
     gemini: 'gemini-3.5-flash-lite',
-    nvidia: 'meta/llama-3.1-405b-instruct',
+    nvidia: 'nvidia/nemotron-3.5-lightning-30b-a3b',
     openai: 'gpt-4o',
     anthropic: 'claude-3-5-sonnet-20241022',
     deepseek: 'deepseek-chat',
@@ -34,6 +34,9 @@
   var getModel = function() {
     var prov = getProvider();
     var m = store.get(LS.model, '').trim();
+    if (prov === 'nvidia' && m === 'meta/llama-3.1-405b-instruct') {
+      return DEFAULT_MODELS.nvidia;
+    }
     if (m === '') {
       return DEFAULT_MODELS[prov] || 'gemini-3.5-flash-lite';
     }

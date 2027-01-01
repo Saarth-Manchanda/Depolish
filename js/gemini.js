@@ -177,9 +177,12 @@
     if (status === 400) {
       return { title: 'Bad request (400)', msg: detail };
     }
+    if (status === 524 || /timeout occurred|origin.*timed out/i.test(raw)) {
+      return { title: getProviderLabel() + ' timed out (524)', msg: getProviderLabel() + ' did not respond in time after 4 attempts. The model may be overloaded or too slow. Open API Key settings, press List and choose a smaller/faster model, or wait a minute and retry.' };
+    }
     var isOverloaded = status === 500 || status === 502 || status === 503 || /UNAVAILABLE|overloaded/i.test(raw);
     if (isOverloaded === true) {
-      return { title: getProviderLabel() + ' is overloaded', msg: getProviderLabel() + ' stayed overloaded (' + status + ') after 4 attempts. Wait a minute and retry, or open API Key settings, press List and try a different model.' };
+      return { title: getProviderLabel() + ' is overloaded', msg: getProviderLabel() + ' stayed overloaded (' + status + ') after several attempts. Wait a minute and retry, or open API Key settings, press List and try a different model.' };
     }
     var isNetwork = /Failed to fetch|NetworkError|network/i.test(raw);
     if (isNetwork === true) {
@@ -205,8 +208,8 @@
         st = e.code;
       }
     }
-    var isStatusMatch = (st === 500 || st === 502 || st === 503 || st === 504);
-    var isRegexMatch = /UNAVAILABLE|overloaded|high demand|try again later/i.test(raw);
+    var isStatusMatch = (st === 500 || st === 502 || st === 503 || st === 504 || st === 524);
+    var isRegexMatch = /UNAVAILABLE|overloaded|high demand|try again later|timeout occurred|origin.*timed out/i.test(raw);
     var checkFinal = (isStatusMatch || isRegexMatch);
     return checkFinal;
   };
