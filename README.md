@@ -398,6 +398,7 @@ There are no automated tests in the repository. Check these by hand after a chan
 | No **Log in** button | An old version is cached or files are missing. Press Ctrl + F5 and check `js/cloud.js`. |
 | "Invalid API key" | Create a new key in Google AI Studio and save it again. |
 | "Model not available" | Open **API Key**, press **List**, choose a model and save. |
+| "Network error or CORS block from NVIDIA NIM" | NVIDIA does not allow direct browser requests. Deploy `proxy/cloudflare-worker.js` as a Cloudflare Worker and paste its URL into **Proxy Base URL** in the API Key dialog, or switch to another provider. |
 | "Rate limit or quota hit (429)" | Wait, or check your Gemini quota. |
 | "Gemini is overloaded" | Wait a minute and retry, or pick another model. |
 | "Malformed response" | The output was probably cut off. Use shorter input. |

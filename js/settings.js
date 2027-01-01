@@ -63,10 +63,10 @@
       helpHtml: 'Stored only in this browser\'s localStorage and sent directly to NVIDIA. Get a key at <a href="https://build.nvidia.com/explore/discover" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline;">build.nvidia.com</a>. Anyone with access to this browser profile can read it.',
       modelPlaceholder: 'meta/llama-3.1-405b-instruct',
       modelHelp: 'Press <b>List</b> to fetch models available to this NVIDIA NIM key.',
-      baseUrlLabel: '',
-      baseUrlPlaceholder: '',
-      baseUrlHelp: '',
-      showBaseUrl: false
+      baseUrlLabel: 'Proxy Base URL (optional)',
+      baseUrlPlaceholder: 'https://your-worker.workers.dev/v1',
+      baseUrlHelp: 'NVIDIA blocks direct browser requests with CORS errors. Deploy <code>proxy/cloudflare-worker.js</code> and paste its URL here. Leave blank to call NVIDIA directly.',
+      showBaseUrl: true
     },
     openai: {
       label: 'OpenAI API Key',
@@ -74,10 +74,10 @@
       helpHtml: 'Stored only in this browser\'s localStorage and sent directly to OpenAI. Get a key at <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline;">platform.openai.com/api-keys</a>. Anyone with access to this browser profile can read it.',
       modelPlaceholder: 'gpt-4o',
       modelHelp: 'Press <b>List</b> to fetch models available to this OpenAI key.',
-      baseUrlLabel: '',
-      baseUrlPlaceholder: '',
-      baseUrlHelp: '',
-      showBaseUrl: false
+      baseUrlLabel: 'Proxy Base URL (optional)',
+      baseUrlPlaceholder: 'https://your-worker.workers.dev/v1',
+      baseUrlHelp: 'Leave blank to call OpenAI directly. If the browser blocks requests, deploy <code>proxy/cloudflare-worker.js</code> and paste its URL here.',
+      showBaseUrl: true
     },
     anthropic: {
       label: 'Anthropic API Key',
@@ -96,10 +96,10 @@
       helpHtml: 'Stored only in this browser\'s localStorage and sent directly to DeepSeek. Get a key at <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline;">platform.deepseek.com</a>. Anyone with access to this browser profile can read it.',
       modelPlaceholder: 'deepseek-chat',
       modelHelp: 'Press <b>List</b> to fetch models available to this DeepSeek key.',
-      baseUrlLabel: '',
-      baseUrlPlaceholder: '',
-      baseUrlHelp: '',
-      showBaseUrl: false
+      baseUrlLabel: 'Proxy Base URL (optional)',
+      baseUrlPlaceholder: 'https://your-worker.workers.dev/v1',
+      baseUrlHelp: 'Leave blank to call DeepSeek directly. If the browser blocks requests, deploy <code>proxy/cloudflare-worker.js</code> and paste its URL here.',
+      showBaseUrl: true
     },
     groq: {
       label: 'Groq API Key',
@@ -107,10 +107,10 @@
       helpHtml: 'Stored only in this browser\'s localStorage and sent directly to Groq. Get a key at <a href="https://console.groq.com/keys" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline;">console.groq.com</a>. Anyone with access to this browser profile can read it.',
       modelPlaceholder: 'llama-3.3-70b-versatile',
       modelHelp: 'Press <b>List</b> to fetch models available to this Groq key.',
-      baseUrlLabel: '',
-      baseUrlPlaceholder: '',
-      baseUrlHelp: '',
-      showBaseUrl: false
+      baseUrlLabel: 'Proxy Base URL (optional)',
+      baseUrlPlaceholder: 'https://your-worker.workers.dev/v1',
+      baseUrlHelp: 'Leave blank to call Groq directly. If the browser blocks requests, deploy <code>proxy/cloudflare-worker.js</code> and paste its URL here.',
+      showBaseUrl: true
     },
     mistral: {
       label: 'Mistral API Key',
@@ -118,10 +118,10 @@
       helpHtml: 'Stored only in this browser\'s localStorage and sent directly to Mistral. Get a key at <a href="https://console.mistral.ai/api-keys" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline;">console.mistral.ai</a>. Anyone with access to this browser profile can read it.',
       modelPlaceholder: 'mistral-large-latest',
       modelHelp: 'Press <b>List</b> to fetch models available to this Mistral key.',
-      baseUrlLabel: '',
-      baseUrlPlaceholder: '',
-      baseUrlHelp: '',
-      showBaseUrl: false
+      baseUrlLabel: 'Proxy Base URL (optional)',
+      baseUrlPlaceholder: 'https://your-worker.workers.dev/v1',
+      baseUrlHelp: 'Leave blank to call Mistral directly. If the browser blocks requests, deploy <code>proxy/cloudflare-worker.js</code> and paste its URL here.',
+      showBaseUrl: true
     },
     other: {
       label: 'API Key',
@@ -145,6 +145,7 @@
     var modelSelEl = $('modelSel');
     var modelHelpEl = $('modelHelp');
     var baseUrlWrap = $('baseUrlWrap');
+    var baseUrlLabelEl = $('baseUrlLabel');
     var baseUrlInput = $('baseUrlInput');
     var baseUrlHelpEl = $('baseUrlHelp');
     var modelRefreshBtn = $('modelRefresh');
@@ -156,15 +157,14 @@
     modelHelpEl.innerHTML = help.modelHelp;
     if (help.showBaseUrl === true) {
       baseUrlWrap.style.display = '';
+      baseUrlLabelEl.style.display = '';
       baseUrlInput.placeholder = help.baseUrlPlaceholder;
-      baseUrlInput.value = store.get(LS.baseUrl, '');
+      baseUrlInput.value = (prov === 'other') ? store.get(LS.baseUrl, '') : store.get(LS.proxyUrl, '');
       baseUrlHelpEl.innerHTML = help.baseUrlHelp;
-      var labelEl = $('baseUrlLabel');
-      if (labelEl) {
-        labelEl.textContent = help.baseUrlLabel;
-      }
+      baseUrlLabelEl.textContent = help.baseUrlLabel;
     } else {
       baseUrlWrap.style.display = 'none';
+      baseUrlLabelEl.style.display = 'none';
     }
 
     if (prov === 'gemini') {
@@ -222,7 +222,11 @@
     store.set(LS.model, finalModel);
     if ($('baseUrlWrap').style.display !== 'none') {
       var baseVal = $('baseUrlInput').value.trim();
-      store.set(LS.baseUrl, baseVal);
+      if (prov === 'other') {
+        store.set(LS.baseUrl, baseVal);
+      } else {
+        store.set(LS.proxyUrl, baseVal);
+      }
     }
     updateKeyDot();
     updateEngineLabel();
@@ -255,7 +259,7 @@
         }
       });
     } catch (eFetch) {
-      throw new Error('Network error or CORS block from ' + label + '. Browser-based requests may be blocked by this provider. Try entering the model name manually, or use a CORS proxy.');
+      throw new Error('Network error or CORS block from ' + label + '. Browsers may block direct requests. Add a Proxy Base URL in this dialog (deploy proxy/cloudflare-worker.js) or switch provider.');
     }
     if (!res.ok) {
       throw await readableFetchError(res, label);
@@ -426,7 +430,7 @@
     }
     try {
       var modelsArr = [];
-      var baseUrlStore = store.get(LS.baseUrl, '');
+      var baseUrlStore = (prov === 'other') ? store.get(LS.baseUrl, '') : store.get(LS.proxyUrl, '');
       if (prov === 'gemini') {
         modelsArr = await listModelsGemini(key);
       } else if (prov === 'anthropic') {

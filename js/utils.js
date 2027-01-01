@@ -12,7 +12,8 @@
     lvl: 'depolish_level',
     lang: 'depolish_lang',
     commentInt: 'depolish_comment_int',
-    baseUrl: 'depolish_baseurl'
+    baseUrl: 'depolish_baseurl',
+    proxyUrl: 'depolish_proxy_url'
   };
   var migrateLegacyKey = function() {
     var oldKey = localStorage.getItem('depolish_key');
@@ -118,8 +119,8 @@
     return provName + ': ' + mapped.join('-');
   };
   var getOpenAICompatBase = function(providerKey, baseUrlStore) {
+    var custom = (baseUrlStore || '').trim();
     if (providerKey === 'other') {
-      var custom = (baseUrlStore || '').trim();
       if (custom === '') {
         return '';
       }
@@ -132,6 +133,13 @@
     var info = PROVIDERS[providerKey];
     if (!info) {
       return '';
+    }
+    if (custom !== '') {
+      custom = custom.replace(/\/+$/, '');
+      if (!/\/v1$/.test(custom)) {
+        custom = custom + '/v1';
+      }
+      return custom;
     }
     return info.url.replace(/\/+$/, '') + '/v1';
   };

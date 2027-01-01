@@ -434,7 +434,9 @@
       var userPromptStr = buildUserPrompt(src, langKey);
       var systemInstStr = buildSystemInstruction();
       var tempVal = LEVELS[level].temp;
-      var baseUrlStore = store.get(LS.baseUrl, '');
+      var baseUrlStore = (providerKey === 'other')
+        ? store.get(LS.baseUrl, '')
+        : store.get(LS.proxyUrl, '');
 
       var wantsLines = trimmedSrc.split('\n').length > 2;
       var data;
